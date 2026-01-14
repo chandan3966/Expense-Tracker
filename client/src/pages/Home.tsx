@@ -226,7 +226,10 @@ function EditExpenseFormWrapper({ expense, onClose }: { expense: Expense, onClos
   
   return (
     <ExpenseForm 
-      defaultValues={expense} 
+      defaultValues={{
+        ...expense,
+        type: expense.type as "expense" | "income"
+      }} 
       isPending={updateExpense.isPending}
       onSubmit={(data) => {
         updateExpense.mutate({ id: expense.id, ...data }, {
