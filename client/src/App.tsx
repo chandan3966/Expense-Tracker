@@ -13,6 +13,7 @@ import NotFound from "@/pages/not-found";
 import Home from "@/pages/Home";
 import Stats from "@/pages/Stats";
 import Settings from "@/pages/Settings";
+import MandatoryExpenses from "@/pages/MandatoryExpenses";
 
 // Wrapper for the main layout
 function Layout({ children }: { children: React.ReactNode }) {
@@ -61,6 +62,7 @@ function Router() {
       <Switch>
         <Route path="/" component={Home} />
         <Route path="/stats" component={Stats} />
+        <Route path="/mandatory" component={MandatoryExpenses} />
         <Route path="/settings" component={Settings} />
         <Route component={NotFound} />
       </Switch>

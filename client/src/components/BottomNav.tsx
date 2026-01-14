@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Home, PieChart, Plus, Settings } from "lucide-react";
+import { Home, PieChart, Plus, Settings, ClipboardList } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function BottomNav({ onAddClick }: { onAddClick: () => void }) {
@@ -24,7 +24,7 @@ export function BottomNav({ onAddClick }: { onAddClick: () => void }) {
     <div className="fixed bottom-0 left-0 right-0 bg-background border-t border-border/50 pb-safe md:hidden z-50">
       <div className="flex items-center justify-around h-16 px-2">
         <NavItem href="/" icon={Home} label="Home" />
-        <NavItem href="/stats" icon={PieChart} label="Stats" />
+        <NavItem href="/mandatory" icon={ClipboardList} label="Mandatory" />
         
         <div className="relative -top-5">
           <button 
@@ -35,7 +35,7 @@ export function BottomNav({ onAddClick }: { onAddClick: () => void }) {
           </button>
         </div>
 
-        <div className="w-10" /> {/* Spacer for FAB */}
+        <NavItem href="/stats" icon={PieChart} label="Stats" />
         <NavItem href="/settings" icon={Settings} label="Settings" />
       </div>
     </div>

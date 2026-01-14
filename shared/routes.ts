@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { insertExpenseSchema, expenses } from './schema';
+import { insertExpenseSchema, insertMandatoryExpenseSchema, expenses, mandatoryExpenses } from './schema';
 
 export const errorSchemas = {
   validation: z.object({
@@ -62,6 +62,42 @@ export const api = {
     delete: {
       method: 'DELETE' as const,
       path: '/api/expenses/:id',
+      responses: {
+        204: z.void(),
+        404: errorSchemas.notFound,
+      },
+    },
+  },
+  mandatoryExpenses: {
+    list: {
+      method: 'GET' as const,
+      path: '/api/mandatory-expenses',
+      responses: {
+        200: z.array(z.custom<typeof mandatoryExpenses.$inferSelect>()),
+      },
+    },
+    create: {
+      method: 'POST' as const,
+      path: '/api/mandatory-expenses',
+      input: insertMandatoryExpenseSchema,
+      responses: {
+        201: z.custom<typeof mandatoryExpenses.$inferSelect>(),
+        400: errorSchemas.validation,
+      },
+    },
+    update: {
+      method: 'PUT' as const,
+      path: '/api/mandatory-expenses/:id',
+      input: insertMandatoryExpenseSchema.partial(),
+      responses: {
+        200: z.custom<typeof mandatoryExpenses.$inferSelect>(),
+        404: errorSchemas.notFound,
+        400: errorSchemas.validation,
+      },
+    },
+    delete: {
+      method: 'DELETE' as const,
+      path: '/api/mandatory-expenses/:id',
       responses: {
         204: z.void(),
         404: errorSchemas.notFound,

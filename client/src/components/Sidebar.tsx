@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Home, PieChart, Settings, PlusCircle, WalletCards } from "lucide-react";
+import { Home, PieChart, Settings, PlusCircle, WalletCards, ClipboardList } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
@@ -34,6 +34,7 @@ export function Sidebar({ onAddClick }: { onAddClick: () => void }) {
 
       <div className="space-y-2 flex-1">
         <NavItem href="/" icon={Home} label="Dashboard" />
+        <NavItem href="/mandatory" icon={ClipboardList} label="Mandatory" />
         <NavItem href="/stats" icon={PieChart} label="Analytics" />
         <NavItem href="/settings" icon={Settings} label="Settings" />
       </div>

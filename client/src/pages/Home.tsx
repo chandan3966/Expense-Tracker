@@ -1,23 +1,31 @@
 import { useState } from "react";
 import { useExpenses, useDeleteExpense } from "@/hooks/use-expenses";
+import { useMandatoryExpenses } from "@/hooks/use-mandatory-expenses";
 import { ExpenseCard } from "@/components/ExpenseCard";
 import { ExpenseForm } from "@/components/ExpenseForm";
-import { format, isSameDay, isSameMonth } from "date-fns";
+import { format, isSameDay, isSameMonth, getDaysInMonth } from "date-fns";
 import { type Expense } from "@shared/schema";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { Loader2, TrendingDown, Wallet } from "lucide-react";
+import { Loader2, TrendingDown, Wallet, Calendar } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export default function Home() {
-  const { data: expenses, isLoading } = useExpenses();
+  const { data: expenses, isLoading: expensesLoading } = useExpenses();
+  const { data: mandatory, isLoading: mandatoryLoading } = useMandatoryExpenses();
   const deleteExpense = useDeleteExpense();
   
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
   
   const currentMonth = new Date();
+  const daysInMonth = getDaysInMonth(currentMonth);
+  
   const currentMonthExpenses = expenses?.filter(exp => 
     isSameMonth(new Date(exp.date), currentMonth)
   ) || [];
+
+  // Calculate mandatory daily total
+  const totalMandatoryMonthly = mandatory?.reduce((sum, exp) => sum + exp.amount, 0) || 0;
+  const dailyMandatoryAmount = totalMandatoryMonthly / daysInMonth;
 
   // Group current month expenses by date
   const groupedExpenses = currentMonthExpenses.reduce((groups, expense) => {
@@ -42,7 +50,7 @@ export default function Home() {
     .filter(exp => exp.type === "income")
     .reduce((sum, exp) => sum + exp.amount, 0) || 0;
     
-  const balance = totalIncome - totalExpense;
+  const balance = totalIncome - totalExpense - totalMandatoryMonthly;
   
   // Most spent category
   const categoryTotals = currentMonthExpenses
@@ -54,7 +62,7 @@ export default function Home() {
   
   const topCategory = Object.entries(categoryTotals).sort((a, b) => b[1] - a[1])[0];
 
-  if (isLoading) {
+  if (expensesLoading || mandatoryLoading) {
     return (
       <div className="flex items-center justify-center min-h-[50vh]">
         <Loader2 className="w-8 h-8 animate-spin text-primary" />
@@ -65,17 +73,17 @@ export default function Home() {
   return (
     <div className="space-y-8 pb-24 md:pb-8">
       {/* Header / Summary */}
-      <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-gradient-to-br from-primary to-emerald-600 rounded-3xl p-6 text-white shadow-xl shadow-primary/20 relative overflow-hidden">
           <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-3xl -mr-10 -mt-10" />
           <div className="relative z-10">
-            <h2 className="text-primary-foreground/80 font-medium mb-1">Total Expense</h2>
-            <div className="text-3xl font-bold font-display tracking-tight">
+            <h2 className="text-primary-foreground/80 font-medium mb-1">Expense</h2>
+            <div className="text-2xl font-bold font-display tracking-tight">
               ${(totalExpense / 100).toFixed(2)}
             </div>
-            <div className="mt-4 flex items-center text-sm bg-white/10 w-fit px-3 py-1 rounded-full backdrop-blur-sm">
-              <TrendingDown className="w-4 h-4 mr-1" />
-              <span>Spent in {format(currentMonth, "MMMM")}</span>
+            <div className="mt-4 flex items-center text-xs bg-white/10 w-fit px-2 py-1 rounded-full backdrop-blur-sm">
+              <TrendingDown className="w-3 h-3 mr-1" />
+              <span>{format(currentMonth, "MMMM")}</span>
             </div>
           </div>
         </div>
@@ -83,13 +91,27 @@ export default function Home() {
         <div className="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-3xl p-6 text-white shadow-xl shadow-emerald-500/20 relative overflow-hidden">
           <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-3xl -mr-10 -mt-10" />
           <div className="relative z-10">
-            <h2 className="text-primary-foreground/80 font-medium mb-1">Total Income</h2>
-            <div className="text-3xl font-bold font-display tracking-tight">
+            <h2 className="text-primary-foreground/80 font-medium mb-1">Income</h2>
+            <div className="text-2xl font-bold font-display tracking-tight">
               ${(totalIncome / 100).toFixed(2)}
             </div>
-            <div className="mt-4 flex items-center text-sm bg-white/10 w-fit px-3 py-1 rounded-full backdrop-blur-sm">
-              <Wallet className="w-4 h-4 mr-1" />
-              <span>Earned in {format(currentMonth, "MMMM")}</span>
+            <div className="mt-4 flex items-center text-xs bg-white/10 w-fit px-2 py-1 rounded-full backdrop-blur-sm">
+              <Wallet className="w-3 h-3 mr-1" />
+              <span>{format(currentMonth, "MMMM")}</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-gradient-to-br from-blue-500 to-indigo-600 rounded-3xl p-6 text-white shadow-xl shadow-blue-500/20 relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-3xl -mr-10 -mt-10" />
+          <div className="relative z-10">
+            <h2 className="text-primary-foreground/80 font-medium mb-1">Mandatory</h2>
+            <div className="text-2xl font-bold font-display tracking-tight">
+              ${(totalMandatoryMonthly / 100).toFixed(2)}
+            </div>
+            <div className="mt-4 flex items-center text-xs bg-white/10 w-fit px-2 py-1 rounded-full backdrop-blur-sm">
+              <Calendar className="w-3 h-3 mr-1" />
+              <span>${(dailyMandatoryAmount / 100).toFixed(2)} / day</span>
             </div>
           </div>
         </div>
@@ -97,7 +119,7 @@ export default function Home() {
         <div className="bg-card border border-border/50 rounded-3xl p-6 shadow-sm hover:shadow-md transition-shadow">
           <div className="flex items-start justify-between h-full flex-col">
             <div>
-              <h2 className="text-muted-foreground font-medium mb-1">Monthly Balance</h2>
+              <h2 className="text-muted-foreground font-medium mb-1">Net Balance</h2>
               <div className={cn(
                 "text-2xl font-bold font-display",
                 balance >= 0 ? "text-emerald-600" : "text-destructive"
@@ -105,8 +127,8 @@ export default function Home() {
                 {balance >= 0 ? "+" : "-"}${(Math.abs(balance) / 100).toFixed(2)}
               </div>
             </div>
-            <div className="mt-4 text-sm text-muted-foreground">
-              {topCategory ? `Top category: ${topCategory[0]}` : "Manage your finances"}
+            <div className="mt-2 text-xs text-muted-foreground italic">
+              After mandatory expenses
             </div>
           </div>
         </div>
@@ -152,6 +174,24 @@ export default function Home() {
                       }}
                     />
                   ))}
+                  {isSameDay(new Date(date), new Date()) && dailyMandatoryAmount > 0 && (
+                    <div className="p-4 rounded-2xl bg-blue-50/50 border border-blue-100/50 flex items-center justify-between opacity-80">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
+                          <Calendar className="w-5 h-5" />
+                        </div>
+                        <div>
+                          <h4 className="text-sm font-semibold text-blue-900">Mandatory Expenses</h4>
+                          <p className="text-xs text-blue-700">Daily allocation for {format(currentMonth, "MMMM")}</p>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="font-mono font-bold text-blue-900">
+                          -${(dailyMandatoryAmount / 100).toFixed(2)}
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             ))}

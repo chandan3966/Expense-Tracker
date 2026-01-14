@@ -14,9 +14,21 @@ export const expenses = pgTable("expenses", {
   timeSpent: integer("time_spent"), // In minutes
 });
 
+export const mandatoryExpenses = pgTable("mandatory_expenses", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  amount: integer("amount").notNull(), // Stored in cents (monthly total)
+  category: text("category").notNull(),
+  icon: text("icon").notNull(),
+});
+
 export const insertExpenseSchema = createInsertSchema(expenses).omit({ id: true });
+export const insertMandatoryExpenseSchema = createInsertSchema(mandatoryExpenses).omit({ id: true });
 
 export type Expense = typeof expenses.$inferSelect;
 export type InsertExpense = z.infer<typeof insertExpenseSchema>;
+export type MandatoryExpense = typeof mandatoryExpenses.$inferSelect;
+export type InsertMandatoryExpense = z.infer<typeof insertMandatoryExpenseSchema>;
 export type CreateExpenseRequest = InsertExpense;
 export type UpdateExpenseRequest = Partial<InsertExpense>;
+export type UpdateMandatoryExpenseRequest = Partial<InsertMandatoryExpense>;

@@ -94,6 +94,56 @@ export async function registerRoutes(
     res.status(204).send();
   });
 
+  // Mandatory Expenses Routes
+  app.get(api.mandatoryExpenses.list.path, async (req, res) => {
+    const mandatory = await storage.getMandatoryExpenses();
+    res.json(mandatory);
+  });
+
+  app.post(api.mandatoryExpenses.create.path, async (req, res) => {
+    try {
+      const input = api.mandatoryExpenses.create.input.extend({
+        amount: z.coerce.number(),
+      }).parse(req.body);
+      const expense = await storage.createMandatoryExpense(input);
+      res.status(201).json(expense);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({
+          message: err.errors[0].message,
+          field: err.errors[0].path.join('.'),
+        });
+      }
+      throw err;
+    }
+  });
+
+  app.put(api.mandatoryExpenses.update.path, async (req, res) => {
+    try {
+      const input = api.mandatoryExpenses.update.input.extend({
+        amount: z.coerce.number().optional(),
+      }).parse(req.body);
+      const updated = await storage.updateMandatoryExpense(Number(req.params.id), input);
+      if (!updated) {
+        return res.status(404).json({ message: 'Mandatory expense not found' });
+      }
+      res.json(updated);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({
+          message: err.errors[0].message,
+          field: err.errors[0].path.join('.'),
+        });
+      }
+      throw err;
+    }
+  });
+
+  app.delete(api.mandatoryExpenses.delete.path, async (req, res) => {
+    await storage.deleteMandatoryExpense(Number(req.params.id));
+    res.status(204).send();
+  });
+
   // Seed data function
   async function seedDatabase() {
     const existing = await storage.getExpenses();
