@@ -61,20 +61,32 @@ export default function Stats() {
   });
 
   // --- Data Prep for Pie Chart (By Category) ---
-  const categoryData = filteredExpenses.reduce((acc, exp) => {
+  const spendingCategoryData = filteredExpenses.reduce((acc, exp) => {
     const existing = acc.find(item => item.name === exp.category);
     if (existing) {
       existing.value += exp.amount;
     } else {
-      const catDef = CATEGORIES.find(c => c.id === exp.category);
       acc.push({ 
         name: exp.category, 
         value: exp.amount, 
-        color: catDef ? getComputedStyle(document.documentElement).getPropertyValue('--primary') : '#8884d8' 
       });
     }
     return acc;
-  }, [] as { name: string; value: number; color: string }[])
+  }, [] as { name: string; value: number }[])
+  .sort((a, b) => b.value - a.value);
+
+  const earningCategoryData = filteredIncome.reduce((acc, exp) => {
+    const existing = acc.find(item => item.name === exp.category);
+    if (existing) {
+      existing.value += exp.amount;
+    } else {
+      acc.push({ 
+        name: exp.category, 
+        value: exp.amount, 
+      });
+    }
+    return acc;
+  }, [] as { name: string; value: number }[])
   .sort((a, b) => b.value - a.value);
 
   const CHART_COLORS = ['#10b981', '#3b82f6', '#f59e0b', '#8b5cf6', '#ec4899', '#64748b'];
@@ -82,13 +94,16 @@ export default function Stats() {
   // --- Data Prep for Bar Chart (Selected Month) ---
   const daysInMonth = eachDayOfInterval({ start: startDate, end: endDate });
   const dailyData = daysInMonth.map(day => {
-    const amount = filteredExpenses
+    const expense = filteredExpenses
+      .filter(exp => isSameDay(new Date(exp.date), day))
+      .reduce((sum, exp) => sum + exp.amount, 0);
+    const income = filteredIncome
       .filter(exp => isSameDay(new Date(exp.date), day))
       .reduce((sum, exp) => sum + exp.amount, 0);
     return {
       date: format(day, "d"),
-      fullDate: startOfDay(day),
-      amount: amount / 100
+      expense: expense / 100,
+      income: income / 100
     };
   });
 
@@ -157,56 +172,10 @@ export default function Stats() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Spending by Category */}
-        <div className="bg-card border border-border/50 rounded-3xl p-6 shadow-sm">
-          <h3 className="text-lg font-semibold mb-6">Spending by Category</h3>
-          {filteredExpenses.length > 0 ? (
-            <>
-              <div className="h-[300px] w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={categoryData}
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={60}
-                      outerRadius={100}
-                      paddingAngle={5}
-                      dataKey="value"
-                      stroke="none"
-                    >
-                      {categoryData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={CHART_COLORS[index % CHART_COLORS.length]} />
-                      ))}
-                    </Pie>
-                    <RechartsTooltip 
-                      formatter={(value: number) => `$${(value / 100).toFixed(2)}`}
-                      contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
-                    />
-                  </PieChart>
-                </ResponsiveContainer>
-              </div>
-              <div className="mt-4 grid grid-cols-2 gap-2 text-sm">
-                {categoryData.slice(0, 6).map((entry, index) => (
-                  <div key={entry.name} className="flex items-center">
-                    <div className="w-3 h-3 rounded-full mr-2" style={{ backgroundColor: CHART_COLORS[index % CHART_COLORS.length] }} />
-                    <span className="truncate flex-1">{entry.name}</span>
-                    <span className="font-mono font-medium">${(entry.value / 100).toFixed(0)}</span>
-                  </div>
-                ))}
-              </div>
-            </>
-          ) : (
-            <div className="h-[300px] flex items-center justify-center text-muted-foreground">
-              No data for this period
-            </div>
-          )}
-        </div>
-
-        {/* Daily Spending Trend */}
-        <div className="bg-card border border-border/50 rounded-3xl p-6 shadow-sm">
-          <h3 className="text-lg font-semibold mb-6">Daily Spending ({months[selectedMonth]})</h3>
-          {filteredExpenses.length > 0 ? (
+        {/* Daily Spending & Earning Trend */}
+        <div className="bg-card border border-border/50 rounded-3xl p-6 shadow-sm lg:col-span-2">
+          <h3 className="text-lg font-semibold mb-6">Daily Activity ({months[selectedMonth]})</h3>
+          {(filteredExpenses.length > 0 || filteredIncome.length > 0) ? (
             <div className="h-[300px] w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={dailyData}>
@@ -223,14 +192,20 @@ export default function Stats() {
                   />
                   <RechartsTooltip 
                     cursor={{ fill: 'hsl(var(--muted)/0.2)' }}
-                    formatter={(value: number) => [`$${value.toFixed(2)}`, 'Spent']}
+                    formatter={(value: number, name: string) => [`$${value.toFixed(2)}`, name === 'expense' ? 'Spending' : 'Earning']}
                     contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
                   />
                   <Bar 
-                    dataKey="amount" 
-                    fill="hsl(var(--primary))" 
+                    dataKey="income" 
+                    fill="#10b981" 
                     radius={[4, 4, 0, 0]} 
-                    barSize={12}
+                    barSize={8}
+                  />
+                  <Bar 
+                    dataKey="expense" 
+                    fill="#ef4444" 
+                    radius={[4, 4, 0, 0]} 
+                    barSize={8}
                   />
                 </BarChart>
               </ResponsiveContainer>
@@ -238,6 +213,98 @@ export default function Stats() {
           ) : (
             <div className="h-[300px] flex items-center justify-center text-muted-foreground">
               No data for this period
+            </div>
+          )}
+        </div>
+
+        {/* Spending by Category */}
+        <div className="bg-card border border-border/50 rounded-3xl p-6 shadow-sm">
+          <h3 className="text-lg font-semibold mb-6">Spending by Category</h3>
+          {filteredExpenses.length > 0 ? (
+            <>
+              <div className="h-[300px] w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={spendingCategoryData}
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={60}
+                      outerRadius={100}
+                      paddingAngle={5}
+                      dataKey="value"
+                      stroke="none"
+                    >
+                      {spendingCategoryData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={CHART_COLORS[index % CHART_COLORS.length]} />
+                      ))}
+                    </Pie>
+                    <RechartsTooltip 
+                      formatter={(value: number) => `$${(value / 100).toFixed(2)}`}
+                      contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+              <div className="mt-4 grid grid-cols-2 gap-2 text-sm">
+                {spendingCategoryData.slice(0, 6).map((entry, index) => (
+                  <div key={entry.name} className="flex items-center">
+                    <div className="w-3 h-3 rounded-full mr-2" style={{ backgroundColor: CHART_COLORS[index % CHART_COLORS.length] }} />
+                    <span className="truncate flex-1">{entry.name}</span>
+                    <span className="font-mono font-medium">${(entry.value / 100).toFixed(0)}</span>
+                  </div>
+                ))}
+              </div>
+            </>
+          ) : (
+            <div className="h-[300px] flex items-center justify-center text-muted-foreground">
+              No spending data for this period
+            </div>
+          )}
+        </div>
+
+        {/* Earning by Category */}
+        <div className="bg-card border border-border/50 rounded-3xl p-6 shadow-sm">
+          <h3 className="text-lg font-semibold mb-6">Earning by Category</h3>
+          {filteredIncome.length > 0 ? (
+            <>
+              <div className="h-[300px] w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={earningCategoryData}
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={60}
+                      outerRadius={100}
+                      paddingAngle={5}
+                      dataKey="value"
+                      stroke="none"
+                    >
+                      {earningCategoryData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={CHART_COLORS[index % CHART_COLORS.length]} />
+                      ))}
+                    </Pie>
+                    <RechartsTooltip 
+                      formatter={(value: number) => `$${(value / 100).toFixed(2)}`}
+                      contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+              <div className="mt-4 grid grid-cols-2 gap-2 text-sm">
+                {earningCategoryData.slice(0, 6).map((entry, index) => (
+                  <div key={entry.name} className="flex items-center">
+                    <div className="w-3 h-3 rounded-full mr-2" style={{ backgroundColor: CHART_COLORS[index % CHART_COLORS.length] }} />
+                    <span className="truncate flex-1">{entry.name}</span>
+                    <span className="font-mono font-medium">${(entry.value / 100).toFixed(0)}</span>
+                  </div>
+                ))}
+              </div>
+            </>
+          ) : (
+            <div className="h-[300px] flex items-center justify-center text-muted-foreground">
+              No earning data for this period
             </div>
           )}
         </div>
