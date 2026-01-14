@@ -29,11 +29,10 @@ export const CATEGORIES = [
   { id: "Gifts", label: "Gifts", icon: Gift, color: "bg-rose-100 text-rose-600", type: "expense" },
   { id: "Other", label: "Other Expense", icon: MoreHorizontal, color: "bg-gray-100 text-gray-600", type: "expense" },
   // Income Categories
-  { id: "Salary", label: "Salary", icon: Landmark, color: "bg-emerald-100 text-emerald-700", type: "income" },
-  { id: "Freelance", label: "Freelance", icon: Briefcase, color: "bg-cyan-100 text-cyan-700", type: "income" },
-  { id: "Investment", label: "Investment", icon: Banknote, color: "bg-indigo-100 text-indigo-700", type: "income" },
-  { id: "Bonus", label: "Bonus", icon: Coins, color: "bg-amber-100 text-amber-700", type: "income" },
-  { id: "Gift-Income", label: "Gift", icon: Gift, color: "bg-rose-100 text-rose-700", type: "income" },
+  { id: "Uber Ride", label: "Uber Ride", icon: Car, color: "bg-emerald-100 text-emerald-700", type: "income" },
+  { id: "DoorDash", label: "DoorDash", icon: Utensils, color: "bg-orange-100 text-orange-700", type: "income" },
+  { id: "Moving", label: "Moving", icon: ShoppingBag, color: "bg-blue-100 text-blue-700", type: "income" },
+  { id: "Enterprise", label: "Enterprise", icon: Briefcase, color: "bg-slate-100 text-slate-700", type: "income" },
   { id: "Other-Income", label: "Other Income", icon: MoreHorizontal, color: "bg-gray-100 text-gray-700", type: "income" },
 ];
 
