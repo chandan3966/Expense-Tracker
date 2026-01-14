@@ -1,0 +1,171 @@
+import { useState } from "react";
+import { useExpenses, useDeleteExpense } from "@/hooks/use-expenses";
+import { ExpenseCard } from "@/components/ExpenseCard";
+import { ExpenseForm } from "@/components/ExpenseForm";
+import { format, isSameDay, parseISO } from "date-fns";
+import { type Expense } from "@shared/schema";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Loader2, TrendingDown, Wallet } from "lucide-react";
+import { Button } from "@/components/ui/button";
+
+export default function Home() {
+  const { data: expenses, isLoading } = useExpenses();
+  const deleteExpense = useDeleteExpense();
+  
+  const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
+  
+  // Group expenses by date
+  const groupedExpenses = expenses?.reduce((groups, expense) => {
+    const date = new Date(expense.date).toDateString();
+    if (!groups[date]) {
+      groups[date] = [];
+    }
+    groups[date].push(expense);
+    return groups;
+  }, {} as Record<string, Expense[]>) || {};
+
+  // Sort dates descending
+  const sortedDates = Object.keys(groupedExpenses).sort((a, b) => 
+    new Date(b).getTime() - new Date(a).getTime()
+  );
+
+  const totalSpent = expenses?.reduce((sum, exp) => sum + exp.amount, 0) || 0;
+  
+  // Most spent category
+  const categoryTotals = expenses?.reduce((acc, exp) => {
+    acc[exp.category] = (acc[exp.category] || 0) + exp.amount;
+    return acc;
+  }, {} as Record<string, number>) || {};
+  
+  const topCategory = Object.entries(categoryTotals).sort((a, b) => b[1] - a[1])[0];
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[50vh]">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-8 pb-24 md:pb-8">
+      {/* Header / Summary */}
+      <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="bg-gradient-to-br from-primary to-emerald-600 rounded-3xl p-6 text-white shadow-xl shadow-primary/20 relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-3xl -mr-10 -mt-10" />
+          <div className="relative z-10">
+            <h2 className="text-primary-foreground/80 font-medium mb-1">Total Spent</h2>
+            <div className="text-4xl font-bold font-display tracking-tight">
+              ${(totalSpent / 100).toFixed(2)}
+            </div>
+            <div className="mt-4 flex items-center text-sm bg-white/10 w-fit px-3 py-1 rounded-full backdrop-blur-sm">
+              <TrendingDown className="w-4 h-4 mr-1" />
+              <span>All time expenses</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-card border border-border/50 rounded-3xl p-6 shadow-sm hover:shadow-md transition-shadow">
+          <div className="flex items-start justify-between">
+            <div>
+              <h2 className="text-muted-foreground font-medium mb-1">Top Category</h2>
+              <div className="text-2xl font-bold font-display text-foreground">
+                {topCategory ? topCategory[0] : "No Data"}
+              </div>
+              <div className="mt-1 text-sm text-muted-foreground">
+                {topCategory ? `$${(topCategory[1] / 100).toFixed(2)} spent` : "Track your first expense"}
+              </div>
+            </div>
+            <div className="w-12 h-12 rounded-full bg-accent/10 flex items-center justify-center">
+              <Wallet className="w-6 h-6 text-accent" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Transactions List */}
+      <section className="space-y-6">
+        <div className="flex items-center justify-between">
+          <h2 className="text-xl font-bold font-display">Recent Activity</h2>
+          {/* Optional filter button could go here */}
+        </div>
+
+        {expenses?.length === 0 ? (
+          <div className="text-center py-20 bg-muted/30 rounded-3xl border border-dashed border-border">
+            <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
+              <Wallet className="w-8 h-8 text-muted-foreground/50" />
+            </div>
+            <h3 className="text-lg font-semibold mb-2">No expenses yet</h3>
+            <p className="text-muted-foreground max-w-xs mx-auto">
+              Tap the + button to start tracking your spending habits.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-8">
+            {sortedDates.map((date) => (
+              <div key={date}>
+                <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3 px-1">
+                  {isSameDay(new Date(date), new Date()) 
+                    ? "Today" 
+                    : isSameDay(new Date(date), new Date(Date.now() - 86400000))
+                      ? "Yesterday"
+                      : format(new Date(date), "MMMM d, yyyy")}
+                </h3>
+                <div className="space-y-3">
+                  {groupedExpenses[date].map((expense) => (
+                    <ExpenseCard 
+                      key={expense.id} 
+                      expense={expense}
+                      onEdit={setEditingExpense}
+                      onDelete={(id) => {
+                        if (confirm("Are you sure you want to delete this expense?")) {
+                          deleteExpense.mutate(id);
+                        }
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Edit Modal - Rendered here to be accessible */}
+      <Dialog open={!!editingExpense} onOpenChange={(open) => !open && setEditingExpense(null)}>
+        <DialogContent className="sm:max-w-[500px] rounded-3xl">
+          <DialogHeader>
+            <DialogTitle>Edit Expense</DialogTitle>
+            <DialogDescription>Update the details of your transaction.</DialogDescription>
+          </DialogHeader>
+          {editingExpense && (
+            <EditExpenseFormWrapper 
+              expense={editingExpense} 
+              onClose={() => setEditingExpense(null)} 
+            />
+          )}
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+// Wrapper to use the hook inside the component
+import { useUpdateExpense } from "@/hooks/use-expenses";
+
+function EditExpenseFormWrapper({ expense, onClose }: { expense: Expense, onClose: () => void }) {
+  const updateExpense = useUpdateExpense();
+  
+  return (
+    <ExpenseForm 
+      defaultValues={expense} 
+      isPending={updateExpense.isPending}
+      onSubmit={(data) => {
+        updateExpense.mutate({ id: expense.id, ...data }, {
+          onSuccess: onClose
+        });
+      }}
+      onCancel={onClose}
+    />
+  );
+}
