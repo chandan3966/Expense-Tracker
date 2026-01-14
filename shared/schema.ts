@@ -11,6 +11,7 @@ export const expenses = pgTable("expenses", {
   type: text("type").notNull().default("expense"), // "expense" or "income"
   icon: text("icon").notNull(), // Lucide icon name
   description: text("description"),
+  timeSpent: integer("time_spent"), // In minutes
 });
 
 export const insertExpenseSchema = createInsertSchema(expenses).omit({ id: true });

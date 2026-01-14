@@ -40,6 +40,7 @@ const formSchema = insertExpenseSchema.extend({
   amount: z.coerce.number().min(1, "Amount must be greater than 0"),
   date: z.coerce.date(),
   type: z.enum(["expense", "income"]),
+  timeSpent: z.coerce.number().min(0).optional().nullable(),
 });
 
 type ExpenseFormProps = {
@@ -59,6 +60,7 @@ export function ExpenseForm({ defaultValues, onSubmit, isPending, onCancel }: Ex
       type: "expense",
       icon: "Utensils",
       description: "",
+      timeSpent: 0,
       date: new Date(),
       ...defaultValues,
       date: defaultValues?.date ? new Date(defaultValues.date) : new Date(),
@@ -193,6 +195,26 @@ export function ExpenseForm({ defaultValues, onSubmit, isPending, onCancel }: Ex
             name="icon"
             render={({ field }) => (
               <input type="hidden" {...field} />
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="timeSpent"
+            render={({ field }) => (
+              <FormItem className="col-span-2">
+                <FormLabel>Time Spent (minutes)</FormLabel>
+                <FormControl>
+                  <Input 
+                    type="number" 
+                    placeholder="e.g. 30" 
+                    {...field} 
+                    value={field.value || ""}
+                    className="h-12 rounded-xl" 
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
             )}
           />
 
