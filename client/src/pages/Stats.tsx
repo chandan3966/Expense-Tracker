@@ -42,7 +42,12 @@ export default function Stats() {
 
   const filteredExpenses = expenses.filter(exp => {
     const date = new Date(exp.date);
-    return date >= startDate && date <= endDate;
+    return date >= startDate && date <= endDate && exp.type === "expense";
+  });
+
+  const filteredIncome = expenses.filter(exp => {
+    const date = new Date(exp.date);
+    return date >= startDate && date <= endDate && exp.type === "income";
   });
 
   // --- Data Prep for Pie Chart (By Category) ---

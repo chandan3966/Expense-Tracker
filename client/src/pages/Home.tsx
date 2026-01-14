@@ -2,10 +2,11 @@ import { useState } from "react";
 import { useExpenses, useDeleteExpense } from "@/hooks/use-expenses";
 import { ExpenseCard } from "@/components/ExpenseCard";
 import { ExpenseForm } from "@/components/ExpenseForm";
-import { format, isSameDay, isSameMonth, startOfMonth } from "date-fns";
+import { format, isSameDay, isSameMonth } from "date-fns";
 import { type Expense } from "@shared/schema";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Loader2, TrendingDown, Wallet } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 export default function Home() {
   const { data: expenses, isLoading } = useExpenses();
@@ -33,13 +34,23 @@ export default function Home() {
     new Date(b).getTime() - new Date(a).getTime()
   );
 
-  const totalSpent = currentMonthExpenses.reduce((sum, exp) => sum + exp.amount, 0) || 0;
+  const totalExpense = currentMonthExpenses
+    .filter(exp => exp.type === "expense")
+    .reduce((sum, exp) => sum + exp.amount, 0) || 0;
+    
+  const totalIncome = currentMonthExpenses
+    .filter(exp => exp.type === "income")
+    .reduce((sum, exp) => sum + exp.amount, 0) || 0;
+    
+  const balance = totalIncome - totalExpense;
   
   // Most spent category
-  const categoryTotals = currentMonthExpenses.reduce((acc, exp) => {
-    acc[exp.category] = (acc[exp.category] || 0) + exp.amount;
-    return acc;
-  }, {} as Record<string, number>) || {};
+  const categoryTotals = currentMonthExpenses
+    .filter(exp => exp.type === "expense")
+    .reduce((acc, exp) => {
+      acc[exp.category] = (acc[exp.category] || 0) + exp.amount;
+      return acc;
+    }, {} as Record<string, number>) || {};
   
   const topCategory = Object.entries(categoryTotals).sort((a, b) => b[1] - a[1])[0];
 
@@ -54,13 +65,13 @@ export default function Home() {
   return (
     <div className="space-y-8 pb-24 md:pb-8">
       {/* Header / Summary */}
-      <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="bg-gradient-to-br from-primary to-emerald-600 rounded-3xl p-6 text-white shadow-xl shadow-primary/20 relative overflow-hidden">
           <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-3xl -mr-10 -mt-10" />
           <div className="relative z-10">
-            <h2 className="text-primary-foreground/80 font-medium mb-1">Total Spent</h2>
-            <div className="text-4xl font-bold font-display tracking-tight">
-              ${(totalSpent / 100).toFixed(2)}
+            <h2 className="text-primary-foreground/80 font-medium mb-1">Total Expense</h2>
+            <div className="text-3xl font-bold font-display tracking-tight">
+              ${(totalExpense / 100).toFixed(2)}
             </div>
             <div className="mt-4 flex items-center text-sm bg-white/10 w-fit px-3 py-1 rounded-full backdrop-blur-sm">
               <TrendingDown className="w-4 h-4 mr-1" />
@@ -69,19 +80,33 @@ export default function Home() {
           </div>
         </div>
 
+        <div className="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-3xl p-6 text-white shadow-xl shadow-emerald-500/20 relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-3xl -mr-10 -mt-10" />
+          <div className="relative z-10">
+            <h2 className="text-primary-foreground/80 font-medium mb-1">Total Income</h2>
+            <div className="text-3xl font-bold font-display tracking-tight">
+              ${(totalIncome / 100).toFixed(2)}
+            </div>
+            <div className="mt-4 flex items-center text-sm bg-white/10 w-fit px-3 py-1 rounded-full backdrop-blur-sm">
+              <Wallet className="w-4 h-4 mr-1" />
+              <span>Earned in {format(currentMonth, "MMMM")}</span>
+            </div>
+          </div>
+        </div>
+
         <div className="bg-card border border-border/50 rounded-3xl p-6 shadow-sm hover:shadow-md transition-shadow">
-          <div className="flex items-start justify-between">
+          <div className="flex items-start justify-between h-full flex-col">
             <div>
-              <h2 className="text-muted-foreground font-medium mb-1">Top Category</h2>
-              <div className="text-2xl font-bold font-display text-foreground">
-                {topCategory ? topCategory[0] : "No Data"}
-              </div>
-              <div className="mt-1 text-sm text-muted-foreground">
-                {topCategory ? `$${(topCategory[1] / 100).toFixed(2)} spent this month` : "Track your first expense"}
+              <h2 className="text-muted-foreground font-medium mb-1">Monthly Balance</h2>
+              <div className={cn(
+                "text-2xl font-bold font-display",
+                balance >= 0 ? "text-emerald-600" : "text-destructive"
+              )}>
+                {balance >= 0 ? "+" : "-"}${(Math.abs(balance) / 100).toFixed(2)}
               </div>
             </div>
-            <div className="w-12 h-12 rounded-full bg-accent/10 flex items-center justify-center">
-              <Wallet className="w-6 h-6 text-accent" />
+            <div className="mt-4 text-sm text-muted-foreground">
+              {topCategory ? `Top category: ${topCategory[0]}` : "Manage your finances"}
             </div>
           </div>
         </div>

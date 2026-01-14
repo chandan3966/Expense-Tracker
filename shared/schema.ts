@@ -7,7 +7,8 @@ export const expenses = pgTable("expenses", {
   title: text("title").notNull(),
   amount: integer("amount").notNull(), // Stored in cents
   date: timestamp("date").notNull(),
-  category: text("category").notNull(), // e.g. "Food", "Transport"
+  category: text("category").notNull(), // e.g. "Food", "Transport", "Salary"
+  type: text("type").notNull().default("expense"), // "expense" or "income"
   icon: text("icon").notNull(), // Lucide icon name
   description: text("description"),
 });

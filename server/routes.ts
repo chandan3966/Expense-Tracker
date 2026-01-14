@@ -29,6 +29,7 @@ export async function registerRoutes(
       const bodySchema = api.expenses.create.input.extend({
         amount: z.coerce.number(),
         date: z.coerce.date(),
+        type: z.enum(["expense", "income"]).default("expense"),
       });
       const input = bodySchema.parse(req.body);
       const expense = await storage.createExpense(input);

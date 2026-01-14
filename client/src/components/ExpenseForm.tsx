@@ -9,29 +9,38 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { 
   Utensils, Car, Zap, Film, Activity, ShoppingBag, MoreHorizontal, 
-  Briefcase, GraduationCap, Home, Plane, Gift 
+  Briefcase, GraduationCap, Home, Plane, Gift, Banknote, Coins, Landmark
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 // Categories with icons mapping
 export const CATEGORIES = [
-  { id: "Food", label: "Food & Dining", icon: Utensils, color: "bg-orange-100 text-orange-600" },
-  { id: "Transport", label: "Transportation", icon: Car, color: "bg-blue-100 text-blue-600" },
-  { id: "Utilities", label: "Bills & Utilities", icon: Zap, color: "bg-yellow-100 text-yellow-600" },
-  { id: "Entertainment", label: "Entertainment", icon: Film, color: "bg-purple-100 text-purple-600" },
-  { id: "Health", label: "Health & Fitness", icon: Activity, color: "bg-red-100 text-red-600" },
-  { id: "Shopping", label: "Shopping", icon: ShoppingBag, color: "bg-pink-100 text-pink-600" },
-  { id: "Work", label: "Work & Business", icon: Briefcase, color: "bg-slate-100 text-slate-600" },
-  { id: "Education", label: "Education", icon: GraduationCap, color: "bg-indigo-100 text-indigo-600" },
-  { id: "Home", label: "Home & Rent", icon: Home, color: "bg-emerald-100 text-emerald-600" },
-  { id: "Travel", label: "Travel", icon: Plane, color: "bg-cyan-100 text-cyan-600" },
-  { id: "Gifts", label: "Gifts & Donation", icon: Gift, color: "bg-rose-100 text-rose-600" },
-  { id: "Other", label: "Other", icon: MoreHorizontal, color: "bg-gray-100 text-gray-600" },
+  // Expense Categories
+  { id: "Food", label: "Food & Dining", icon: Utensils, color: "bg-orange-100 text-orange-600", type: "expense" },
+  { id: "Transport", label: "Transportation", icon: Car, color: "bg-blue-100 text-blue-600", type: "expense" },
+  { id: "Utilities", label: "Bills & Utilities", icon: Zap, color: "bg-yellow-100 text-yellow-600", type: "expense" },
+  { id: "Entertainment", label: "Entertainment", icon: Film, color: "bg-purple-100 text-purple-600", type: "expense" },
+  { id: "Health", label: "Health & Fitness", icon: Activity, color: "bg-red-100 text-red-600", type: "expense" },
+  { id: "Shopping", label: "Shopping", icon: ShoppingBag, color: "bg-pink-100 text-pink-600", type: "expense" },
+  { id: "Travel", label: "Travel", icon: Plane, color: "bg-cyan-100 text-cyan-600", type: "expense" },
+  { id: "Education", label: "Education", icon: GraduationCap, color: "bg-indigo-100 text-indigo-600", type: "expense" },
+  { id: "Home", label: "Home & Rent", icon: Home, color: "bg-emerald-100 text-emerald-600", type: "expense" },
+  { id: "Gifts", label: "Gifts", icon: Gift, color: "bg-rose-100 text-rose-600", type: "expense" },
+  { id: "Other", label: "Other Expense", icon: MoreHorizontal, color: "bg-gray-100 text-gray-600", type: "expense" },
+  // Income Categories
+  { id: "Salary", label: "Salary", icon: Landmark, color: "bg-emerald-100 text-emerald-700", type: "income" },
+  { id: "Freelance", label: "Freelance", icon: Briefcase, color: "bg-cyan-100 text-cyan-700", type: "income" },
+  { id: "Investment", label: "Investment", icon: Banknote, color: "bg-indigo-100 text-indigo-700", type: "income" },
+  { id: "Bonus", label: "Bonus", icon: Coins, color: "bg-amber-100 text-amber-700", type: "income" },
+  { id: "Gift-Income", label: "Gift", icon: Gift, color: "bg-rose-100 text-rose-700", type: "income" },
+  { id: "Other-Income", label: "Other Income", icon: MoreHorizontal, color: "bg-gray-100 text-gray-700", type: "income" },
 ];
 
 const formSchema = insertExpenseSchema.extend({
   amount: z.coerce.number().min(1, "Amount must be greater than 0"),
   date: z.coerce.date(),
+  type: z.enum(["expense", "income"]),
 });
 
 type ExpenseFormProps = {
@@ -48,35 +57,47 @@ export function ExpenseForm({ defaultValues, onSubmit, isPending, onCancel }: Ex
       title: "",
       amount: 0,
       category: "Food",
+      type: "expense",
       icon: "Utensils",
       description: "",
       date: new Date(),
       ...defaultValues,
-      // Ensure date is properly converted if it comes as string
       date: defaultValues?.date ? new Date(defaultValues.date) : new Date(),
     },
   });
 
-  const selectedCategory = form.watch("category");
-
-  const handleCategoryChange = (val: string) => {
-    form.setValue("category", val);
-    // Auto-select icon based on category
-    const cat = CATEGORIES.find(c => c.id === val);
-    if (cat) {
-      // We store the icon name (string)
-      // For simplicity in this demo, we assume the icon name matches a lookup we can do later
-      // But actually the schema expects 'icon' field.
-      // Let's just store the category ID as the icon key or similar if we want dynamic icons.
-      // But here we'll just keep it simple: store the lucid icon name as string
-      // NOTE: In a real app we'd map this properly.
-      // Here, we just blindly set it.
-    }
-  };
+  const selectedType = form.watch("type");
+  const filteredCategories = CATEGORIES.filter(c => c.type === selectedType);
 
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <FormField
+          control={form.control}
+          name="type"
+          render={({ field }) => (
+            <FormItem className="flex flex-col items-center">
+              <FormControl>
+                <Tabs value={field.value} onValueChange={(val) => {
+                  field.onChange(val);
+                  // Reset category when type changes
+                  const firstCat = CATEGORIES.find(c => c.type === val);
+                  if (firstCat) {
+                    form.setValue("category", firstCat.id);
+                    form.setValue("icon", firstCat.id);
+                  }
+                }} className="w-full">
+                  <TabsList className="grid w-full grid-cols-2 h-12 rounded-xl">
+                    <TabsTrigger value="expense" className="rounded-lg">Expense</TabsTrigger>
+                    <TabsTrigger value="income" className="rounded-lg">Income</TabsTrigger>
+                  </TabsList>
+                </Tabs>
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
         <div className="grid grid-cols-2 gap-4">
           <FormField
             control={form.control}
@@ -85,7 +106,7 @@ export function ExpenseForm({ defaultValues, onSubmit, isPending, onCancel }: Ex
               <FormItem className="col-span-2">
                 <FormLabel>Title</FormLabel>
                 <FormControl>
-                  <Input placeholder="e.g. Lunch at Joe's" {...field} className="h-12 rounded-xl" />
+                  <Input placeholder={selectedType === "expense" ? "e.g. Lunch at Joe's" : "e.g. Monthly Salary"} {...field} className="h-12 rounded-xl" />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -143,17 +164,15 @@ export function ExpenseForm({ defaultValues, onSubmit, isPending, onCancel }: Ex
                 <Select onValueChange={(val) => {
                    field.onChange(val);
                    const cat = CATEGORIES.find(c => c.id === val);
-                   // Assuming we just store the category ID as icon reference for now or generic mapping
-                   // In a real app, you might let users pick a custom icon.
                    if (cat) form.setValue("icon", cat.id); 
-                }} defaultValue={field.value}>
+                }} value={field.value}>
                   <FormControl>
                     <SelectTrigger className="h-12 rounded-xl">
                       <SelectValue placeholder="Select a category" />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent className="max-h-[200px]">
-                    {CATEGORIES.map((cat) => (
+                    {filteredCategories.map((cat) => (
                       <SelectItem key={cat.id} value={cat.id}>
                         <div className="flex items-center gap-2">
                           <div className={cn("p-1 rounded-md", cat.color)}>
@@ -170,7 +189,6 @@ export function ExpenseForm({ defaultValues, onSubmit, isPending, onCancel }: Ex
             )}
           />
           
-          {/* Hidden icon field, populated by category selection for now */}
           <FormField
             control={form.control}
             name="icon"
@@ -211,9 +229,14 @@ export function ExpenseForm({ defaultValues, onSubmit, isPending, onCancel }: Ex
           <Button 
             type="submit" 
             disabled={isPending}
-            className="flex-1 h-12 rounded-xl bg-primary hover:bg-primary/90 shadow-lg shadow-primary/25"
+            className={cn(
+              "flex-1 h-12 rounded-xl shadow-lg transition-all",
+              selectedType === "expense" 
+                ? "bg-primary hover:bg-primary/90 shadow-primary/25" 
+                : "bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/25"
+            )}
           >
-            {isPending ? "Saving..." : "Save Expense"}
+            {isPending ? "Saving..." : `Save ${selectedType === "expense" ? "Expense" : "Income"}`}
           </Button>
         </div>
       </form>
