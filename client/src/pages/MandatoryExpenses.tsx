@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useExpenses } from "@/hooks/use-expenses";
 import { useMandatoryExpenses, useCreateMandatoryExpense, useDeleteMandatoryExpense } from "@/hooks/use-mandatory-expenses";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,8 +10,10 @@ import { CATEGORIES } from "@/components/ExpenseForm";
 import { Trash2, Plus, Landmark, CreditCard, Shield, Home } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
+import { startOfMonth, endOfMonth } from "date-fns";
 
 export default function MandatoryExpenses() {
+  const { data: expenses } = useExpenses();
   const { data: mandatory, isLoading } = useMandatoryExpenses();
   const createMutation = useCreateMandatoryExpense();
   const deleteMutation = useDeleteMandatoryExpense();
@@ -57,6 +60,26 @@ export default function MandatoryExpenses() {
     }
   };
 
+  const startDate = startOfMonth(new Date(selectedYear, selectedMonth));
+  const endDate = endOfMonth(startDate);
+
+  // We filter the actual manual expenses for the summary cards
+  const filteredExpenses = expenses?.filter(exp => {
+    const date = new Date(exp.date);
+    return date >= startDate && date <= endDate && exp.type === "expense";
+  }) || [];
+
+  const filteredIncome = expenses?.filter(exp => {
+    const date = new Date(exp.date);
+    return date >= startDate && date <= endDate && exp.type === "income";
+  }) || [];
+
+  const totalExpense = filteredExpenses.reduce((sum, exp) => sum + exp.amount, 0);
+  const totalIncome = filteredIncome.reduce((sum, exp) => sum + exp.amount, 0);
+  
+  const totalMandatory = mandatory?.reduce((sum, exp) => sum + exp.amount, 0) || 0;
+  const netBalance = totalIncome - totalExpense - totalMandatory;
+
   if (isLoading) return <div>Loading...</div>;
 
   return (
@@ -87,6 +110,32 @@ export default function MandatoryExpenses() {
             </SelectContent>
           </Select>
         </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <Card className="rounded-3xl p-4 bg-primary/5 border-primary/10">
+          <div className="text-sm text-muted-foreground font-medium">Monthly Income</div>
+          <div className="text-2xl font-bold text-emerald-600 font-display">${(totalIncome / 100).toFixed(2)}</div>
+        </Card>
+        <Card className="rounded-3xl p-4 bg-primary/5 border-primary/10">
+          <div className="text-sm text-muted-foreground font-medium">Total Expenses</div>
+          <div className="text-2xl font-bold text-destructive font-display">
+            ${((totalExpense + totalMandatory) / 100).toFixed(2)}
+          </div>
+          <div className="text-[10px] text-muted-foreground mt-1 flex justify-between">
+            <span>Manual: ${(totalExpense / 100).toFixed(2)}</span>
+            <span>Mandatory: ${(totalMandatory / 100).toFixed(2)}</span>
+          </div>
+        </Card>
+        <Card className="rounded-3xl p-4 bg-primary/5 border-primary/10">
+          <div className="text-sm text-muted-foreground font-medium">Net Balance</div>
+          <div className={cn(
+            "text-2xl font-bold font-display",
+            netBalance >= 0 ? "text-emerald-600" : "text-destructive"
+          )}>
+            {netBalance >= 0 ? "+" : "-"}${(Math.abs(netBalance) / 100).toFixed(2)}
+          </div>
+        </Card>
       </div>
 
       <Card className="rounded-3xl border-border/50 shadow-sm">
