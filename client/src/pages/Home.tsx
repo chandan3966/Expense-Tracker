@@ -49,7 +49,7 @@ export default function Home() {
   const totalIncome = currentMonthExpenses
     .filter(exp => exp.type === "income")
     .reduce((sum, exp) => sum + exp.amount, 0) || 0;
-    
+
   const balance = totalIncome - totalExpense - totalMandatoryMonthly;
   
   // Most spent category

@@ -1,4 +1,5 @@
 import { useExpenses } from "@/hooks/use-expenses";
+import { useMandatoryExpenses } from "@/hooks/use-mandatory-expenses";
 import { Loader2 } from "lucide-react";
 import { 
   PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip, 
@@ -14,6 +15,8 @@ import {
   SelectTrigger, 
   SelectValue 
 } from "@/components/ui/select";
+import { Card } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 
 export default function Stats() {
   const { data: expenses, isLoading } = useExpenses();
@@ -82,12 +85,13 @@ export default function Stats() {
     };
   });
 
-  const months = [
-    "January", "February", "March", "April", "May", "June",
-    "July", "August", "September", "October", "November", "December"
-  ];
-
-  const years = Array.from({ length: 5 }, (_, i) => new Date().getFullYear() - 2 + i);
+  const totalExpense = filteredExpenses.reduce((sum, exp) => sum + exp.amount, 0);
+  const totalIncome = filteredIncome.reduce((sum, exp) => sum + exp.amount, 0);
+  
+  // Apply mandatory expenses for the selected month/year
+  const { data: mandatory } = useMandatoryExpenses();
+  const totalMandatory = mandatory?.reduce((sum, exp) => sum + exp.amount, 0) || 0;
+  const netBalance = totalIncome - totalExpense - totalMandatory;
 
   return (
     <div className="space-y-8 pb-24 md:pb-8">
@@ -117,6 +121,32 @@ export default function Stats() {
             </SelectContent>
           </Select>
         </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <Card className="rounded-3xl p-4 bg-primary/5 border-primary/10">
+          <div className="text-sm text-muted-foreground font-medium">Monthly Income</div>
+          <div className="text-2xl font-bold text-emerald-600 font-display">${(totalIncome / 100).toFixed(2)}</div>
+        </Card>
+        <Card className="rounded-3xl p-4 bg-primary/5 border-primary/10">
+          <div className="text-sm text-muted-foreground font-medium">Total Expenses</div>
+          <div className="text-2xl font-bold text-destructive font-display">
+            ${((totalExpense + totalMandatory) / 100).toFixed(2)}
+          </div>
+          <div className="text-[10px] text-muted-foreground mt-1 flex justify-between">
+            <span>Manual: ${(totalExpense / 100).toFixed(2)}</span>
+            <span>Mandatory: ${(totalMandatory / 100).toFixed(2)}</span>
+          </div>
+        </Card>
+        <Card className="rounded-3xl p-4 bg-primary/5 border-primary/10">
+          <div className="text-sm text-muted-foreground font-medium">Net Balance</div>
+          <div className={cn(
+            "text-2xl font-bold font-display",
+            netBalance >= 0 ? "text-emerald-600" : "text-destructive"
+          )}>
+            {netBalance >= 0 ? "+" : "-"}${(Math.abs(netBalance) / 100).toFixed(2)}
+          </div>
+        </Card>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
