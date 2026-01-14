@@ -73,62 +73,62 @@ export default function Home() {
   return (
     <div className="space-y-8 pb-24 md:pb-8">
       {/* Header / Summary */}
-      <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-gradient-to-br from-primary to-emerald-600 rounded-3xl p-6 text-white shadow-xl shadow-primary/20 relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-3xl -mr-10 -mt-10" />
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+        <div className="bg-gradient-to-br from-primary to-emerald-600 rounded-2xl md:rounded-3xl p-4 md:p-6 text-white shadow-xl shadow-primary/20 relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-24 h-24 md:w-32 md:h-32 bg-white/10 rounded-full blur-2xl md:blur-3xl -mr-8 -mt-8 md:-mr-10 md:-mt-10" />
           <div className="relative z-10">
-            <h2 className="text-primary-foreground/80 font-medium mb-1">Expense</h2>
-            <div className="text-2xl font-bold font-display tracking-tight">
+            <h2 className="text-primary-foreground/80 text-xs md:text-base font-medium mb-0.5 md:mb-1">Expense</h2>
+            <div className="text-lg md:text-2xl font-bold font-display tracking-tight">
               ${(totalExpense / 100).toFixed(2)}
             </div>
-            <div className="mt-4 flex items-center text-xs bg-white/10 w-fit px-2 py-1 rounded-full backdrop-blur-sm">
-              <TrendingDown className="w-3 h-3 mr-1" />
-              <span>{format(currentMonth, "MMMM")}</span>
+            <div className="mt-2 md:mt-4 flex items-center text-[10px] md:text-xs bg-white/10 w-fit px-1.5 md:px-2 py-0.5 md:py-1 rounded-full backdrop-blur-sm">
+              <TrendingDown className="w-2.5 h-2.5 md:w-3 md:h-3 mr-1" />
+              <span>{format(currentMonth, "MMM")}</span>
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-3xl p-6 text-white shadow-xl shadow-emerald-500/20 relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-3xl -mr-10 -mt-10" />
+        <div className="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl md:rounded-3xl p-4 md:p-6 text-white shadow-xl shadow-emerald-500/20 relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-24 h-24 md:w-32 md:h-32 bg-white/10 rounded-full blur-2xl md:blur-3xl -mr-8 -mt-8 md:-mr-10 md:-mt-10" />
           <div className="relative z-10">
-            <h2 className="text-primary-foreground/80 font-medium mb-1">Income</h2>
-            <div className="text-2xl font-bold font-display tracking-tight">
+            <h2 className="text-primary-foreground/80 text-xs md:text-base font-medium mb-0.5 md:mb-1">Income</h2>
+            <div className="text-lg md:text-2xl font-bold font-display tracking-tight">
               ${(totalIncome / 100).toFixed(2)}
             </div>
-            <div className="mt-4 flex items-center text-xs bg-white/10 w-fit px-2 py-1 rounded-full backdrop-blur-sm">
-              <Wallet className="w-3 h-3 mr-1" />
-              <span>{format(currentMonth, "MMMM")}</span>
+            <div className="mt-2 md:mt-4 flex items-center text-[10px] md:text-xs bg-white/10 w-fit px-1.5 md:px-2 py-0.5 md:py-1 rounded-full backdrop-blur-sm">
+              <Wallet className="w-2.5 h-2.5 md:w-3 md:h-3 mr-1" />
+              <span>{format(currentMonth, "MMM")}</span>
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-500 to-indigo-600 rounded-3xl p-6 text-white shadow-xl shadow-blue-500/20 relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-3xl -mr-10 -mt-10" />
+        <div className="bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl md:rounded-3xl p-4 md:p-6 text-white shadow-xl shadow-blue-500/20 relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-24 h-24 md:w-32 md:h-32 bg-white/10 rounded-full blur-2xl md:blur-3xl -mr-8 -mt-8 md:-mr-10 md:-mt-10" />
           <div className="relative z-10">
-            <h2 className="text-primary-foreground/80 font-medium mb-1">Mandatory</h2>
-            <div className="text-2xl font-bold font-display tracking-tight">
+            <h2 className="text-primary-foreground/80 text-xs md:text-base font-medium mb-0.5 md:mb-1">Mandatory</h2>
+            <div className="text-lg md:text-2xl font-bold font-display tracking-tight">
               ${(totalMandatoryMonthly / 100).toFixed(2)}
             </div>
-            <div className="mt-4 flex items-center text-xs bg-white/10 w-fit px-2 py-1 rounded-full backdrop-blur-sm">
-              <Calendar className="w-3 h-3 mr-1" />
-              <span>${(dailyMandatoryAmount / 100).toFixed(2)} / day</span>
+            <div className="mt-2 md:mt-4 flex items-center text-[10px] md:text-xs bg-white/10 w-fit px-1.5 md:px-2 py-0.5 md:py-1 rounded-full backdrop-blur-sm">
+              <Calendar className="w-2.5 h-2.5 md:w-3 md:h-3 mr-1" />
+              <span className="truncate max-w-[60px] md:max-w-none">${(dailyMandatoryAmount / 100).toFixed(2)}/d</span>
             </div>
           </div>
         </div>
 
-        <div className="bg-card border border-border/50 rounded-3xl p-6 shadow-sm hover:shadow-md transition-shadow">
+        <div className="bg-card border border-border/50 rounded-2xl md:rounded-3xl p-4 md:p-6 shadow-sm hover:shadow-md transition-shadow">
           <div className="flex items-start justify-between h-full flex-col">
             <div>
-              <h2 className="text-muted-foreground font-medium mb-1">Net Balance</h2>
+              <h2 className="text-muted-foreground text-xs md:text-base font-medium mb-0.5 md:mb-1">Net Balance</h2>
               <div className={cn(
-                "text-2xl font-bold font-display",
+                "text-lg md:text-2xl font-bold font-display",
                 balance >= 0 ? "text-emerald-600" : "text-destructive"
               )}>
                 {balance >= 0 ? "+" : "-"}${(Math.abs(balance) / 100).toFixed(2)}
               </div>
             </div>
-            <div className="mt-2 text-xs text-muted-foreground italic">
-              After mandatory expenses
+            <div className="mt-1 md:mt-2 text-[10px] md:text-xs text-muted-foreground italic truncate w-full">
+              Post-mandatory
             </div>
           </div>
         </div>
