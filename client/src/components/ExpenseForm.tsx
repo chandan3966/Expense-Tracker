@@ -198,25 +198,27 @@ export function ExpenseForm({ defaultValues, onSubmit, isPending, onCancel }: Ex
             )}
           />
 
-          <FormField
-            control={form.control}
-            name="timeSpent"
-            render={({ field }) => (
-              <FormItem className="col-span-2">
-                <FormLabel>Time Spent (minutes)</FormLabel>
-                <FormControl>
-                  <Input 
-                    type="number" 
-                    placeholder="e.g. 30" 
-                    {...field} 
-                    value={field.value || ""}
-                    className="h-12 rounded-xl" 
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+          {selectedType === "income" && (
+            <FormField
+              control={form.control}
+              name="timeSpent"
+              render={({ field }) => (
+                <FormItem className="col-span-2">
+                  <FormLabel>Time Spent (minutes)</FormLabel>
+                  <FormControl>
+                    <Input 
+                      type="number" 
+                      placeholder="e.g. 30" 
+                      {...field} 
+                      value={field.value || ""}
+                      className="h-12 rounded-xl" 
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          )}
 
           <FormField
             control={form.control}
