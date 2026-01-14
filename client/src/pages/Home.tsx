@@ -2,11 +2,10 @@ import { useState } from "react";
 import { useExpenses, useDeleteExpense } from "@/hooks/use-expenses";
 import { ExpenseCard } from "@/components/ExpenseCard";
 import { ExpenseForm } from "@/components/ExpenseForm";
-import { format, isSameDay, parseISO } from "date-fns";
+import { format, isSameDay, isSameMonth, startOfMonth } from "date-fns";
 import { type Expense } from "@shared/schema";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Loader2, TrendingDown, Wallet } from "lucide-react";
-import { Button } from "@/components/ui/button";
 
 export default function Home() {
   const { data: expenses, isLoading } = useExpenses();
@@ -14,8 +13,13 @@ export default function Home() {
   
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
   
-  // Group expenses by date
-  const groupedExpenses = expenses?.reduce((groups, expense) => {
+  const currentMonth = new Date();
+  const currentMonthExpenses = expenses?.filter(exp => 
+    isSameMonth(new Date(exp.date), currentMonth)
+  ) || [];
+
+  // Group current month expenses by date
+  const groupedExpenses = currentMonthExpenses.reduce((groups, expense) => {
     const date = new Date(expense.date).toDateString();
     if (!groups[date]) {
       groups[date] = [];
@@ -29,10 +33,10 @@ export default function Home() {
     new Date(b).getTime() - new Date(a).getTime()
   );
 
-  const totalSpent = expenses?.reduce((sum, exp) => sum + exp.amount, 0) || 0;
+  const totalSpent = currentMonthExpenses.reduce((sum, exp) => sum + exp.amount, 0) || 0;
   
   // Most spent category
-  const categoryTotals = expenses?.reduce((acc, exp) => {
+  const categoryTotals = currentMonthExpenses.reduce((acc, exp) => {
     acc[exp.category] = (acc[exp.category] || 0) + exp.amount;
     return acc;
   }, {} as Record<string, number>) || {};
@@ -60,7 +64,7 @@ export default function Home() {
             </div>
             <div className="mt-4 flex items-center text-sm bg-white/10 w-fit px-3 py-1 rounded-full backdrop-blur-sm">
               <TrendingDown className="w-4 h-4 mr-1" />
-              <span>All time expenses</span>
+              <span>Spent in {format(currentMonth, "MMMM")}</span>
             </div>
           </div>
         </div>
@@ -73,7 +77,7 @@ export default function Home() {
                 {topCategory ? topCategory[0] : "No Data"}
               </div>
               <div className="mt-1 text-sm text-muted-foreground">
-                {topCategory ? `$${(topCategory[1] / 100).toFixed(2)} spent` : "Track your first expense"}
+                {topCategory ? `$${(topCategory[1] / 100).toFixed(2)} spent this month` : "Track your first expense"}
               </div>
             </div>
             <div className="w-12 h-12 rounded-full bg-accent/10 flex items-center justify-center">
@@ -86,18 +90,17 @@ export default function Home() {
       {/* Transactions List */}
       <section className="space-y-6">
         <div className="flex items-center justify-between">
-          <h2 className="text-xl font-bold font-display">Recent Activity</h2>
-          {/* Optional filter button could go here */}
+          <h2 className="text-xl font-bold font-display">Activity for {format(currentMonth, "MMMM")}</h2>
         </div>
 
-        {expenses?.length === 0 ? (
+        {currentMonthExpenses.length === 0 ? (
           <div className="text-center py-20 bg-muted/30 rounded-3xl border border-dashed border-border">
             <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
               <Wallet className="w-8 h-8 text-muted-foreground/50" />
             </div>
-            <h3 className="text-lg font-semibold mb-2">No expenses yet</h3>
+            <h3 className="text-lg font-semibold mb-2">No expenses this month</h3>
             <p className="text-muted-foreground max-w-xs mx-auto">
-              Tap the + button to start tracking your spending habits.
+              Tap the + button to start tracking your spending for {format(currentMonth, "MMMM")}.
             </p>
           </div>
         ) : (
