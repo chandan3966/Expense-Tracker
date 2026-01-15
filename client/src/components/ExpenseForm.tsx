@@ -61,11 +61,11 @@ export function ExpenseForm({ defaultValues, onSubmit, isPending, onCancel }: Ex
       icon: "Utensils",
       description: "",
       timeSpent: 0,
-      date: new Date(),
       ...defaultValues,
       // Convert incoming cents to dollars for the form
       amount: defaultValues?.amount ? defaultValues.amount / 100 : 0,
       date: defaultValues?.date ? new Date(defaultValues.date) : new Date(),
+      type: (defaultValues?.type as "expense" | "income") || "expense",
     },
   });
 
