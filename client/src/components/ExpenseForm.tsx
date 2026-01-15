@@ -37,7 +37,7 @@ export const CATEGORIES = [
 ];
 
 const formSchema = insertExpenseSchema.extend({
-  amount: z.coerce.number().min(1, "Amount must be greater than 0"),
+  amount: z.coerce.number().min(0.01, "Amount must be greater than 0"),
   date: z.coerce.date(),
   type: z.enum(["expense", "income"]),
   timeSpent: z.coerce.number().min(0).optional().nullable(),
@@ -63,6 +63,8 @@ export function ExpenseForm({ defaultValues, onSubmit, isPending, onCancel }: Ex
       timeSpent: 0,
       date: new Date(),
       ...defaultValues,
+      // Convert incoming cents to dollars for the form
+      amount: defaultValues?.amount ? defaultValues.amount / 100 : 0,
       date: defaultValues?.date ? new Date(defaultValues.date) : new Date(),
     },
   });
@@ -70,9 +72,17 @@ export function ExpenseForm({ defaultValues, onSubmit, isPending, onCancel }: Ex
   const selectedType = form.watch("type");
   const filteredCategories = CATEGORIES.filter(c => c.type === selectedType);
 
+  const handleFormSubmit = (data: z.infer<typeof formSchema>) => {
+    // Convert dollars to cents before sending to API
+    onSubmit({
+      ...data,
+      amount: Math.round(data.amount * 100),
+    });
+  };
+
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+      <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-6">
         <FormField
           control={form.control}
           name="type"
@@ -119,12 +129,13 @@ export function ExpenseForm({ defaultValues, onSubmit, isPending, onCancel }: Ex
             name="amount"
             render={({ field }) => (
               <FormItem className="col-span-1">
-                <FormLabel>Amount (cents)</FormLabel>
+                <FormLabel>Amount ($)</FormLabel>
                 <FormControl>
                   <div className="relative">
                     <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground font-semibold">$</span>
                     <Input 
                       type="number" 
+                      step="0.01"
                       placeholder="0.00" 
                       {...field} 
                       className="pl-8 h-12 rounded-xl font-mono" 
