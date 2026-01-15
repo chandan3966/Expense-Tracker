@@ -38,7 +38,7 @@ export function ExpenseCard({ expense, onEdit, onDelete }: ExpenseCardProps) {
       <div className="text-right mr-2">
         <div className={cn(
           "font-bold font-mono",
-          expense.type === "income" ? "text-emerald-600" : "text-destructive"
+          expense.type === "income" ? "text-emerald-600" : "text-foreground"
         )}>
           {expense.type === "income" ? "+" : "-"}${(expense.amount / 100).toFixed(2)}
         </div>
