@@ -26,7 +26,7 @@ const CATEGORIES = [
 ];
 
 async function importCsv() {
-  const csvFilePath = path.resolve(__dirname, "../attached_assets/database_1768443488766.csv");
+  const csvFilePath = path.resolve(process.cwd(), "attached_assets/database_1768443488766.csv");
   const fileContent = fs.readFileSync(csvFilePath, { encoding: "utf-8" });
 
   const records = parse(fileContent, {
