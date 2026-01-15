@@ -3,7 +3,7 @@ import { useMandatoryExpenses } from "@/hooks/use-mandatory-expenses";
 import { Loader2 } from "lucide-react";
 import { 
   PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip, 
-  BarChart, Bar, XAxis, YAxis, CartesianGrid 
+  LineChart, Line, XAxis, YAxis, CartesianGrid 
 } from "recharts";
 import { CATEGORIES } from "@/components/ExpenseForm";
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay, startOfDay } from "date-fns";
@@ -17,6 +17,24 @@ import {
 } from "@/components/ui/select";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+
+const CustomizedLabel = (props: any) => {
+  const { x, y, value } = props;
+  if (!value || value === 0) return null;
+  return (
+    <text 
+      x={x} 
+      y={y} 
+      dy={-10} 
+      fill="currentColor" 
+      fontSize={10} 
+      textAnchor="middle" 
+      className="font-medium"
+    >
+      ${value.toFixed(0)}
+    </text>
+  );
+};
 
 export default function Stats() {
   const { data: expenses, isLoading } = useExpenses();
@@ -89,7 +107,7 @@ export default function Stats() {
   }, [] as { name: string; value: number }[])
   .sort((a, b) => b.value - a.value);
 
-  const CHART_COLORS = ['#10b981', '#3b82f6', '#f59e0b', '#8b5cf6', '#ec4899', '#64748b'];
+  const CHART_COLORS = ['#d49217', '#3b82f6', '#10b981', '#8b5cf6', '#ec4899', '#64748b'];
 
   // --- Data Prep for Bar Chart (Selected Month) ---
   const daysInMonth = eachDayOfInterval({ start: startDate, end: endDate });
@@ -118,7 +136,7 @@ export default function Stats() {
   return (
     <div className="space-y-8 pb-24 md:pb-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <h1 className="text-3xl font-bold font-display tracking-tight">Analytics</h1>
+        <h1 className="text-3xl font-bold font-display tracking-tight text-foreground">Analytics</h1>
         
         <div className="flex items-center gap-2">
           <Select value={selectedMonth.toString()} onValueChange={(v) => setSelectedMonth(parseInt(v))}>
@@ -176,9 +194,9 @@ export default function Stats() {
         <div className="bg-card border border-border/50 rounded-3xl p-6 shadow-sm lg:col-span-2">
           <h3 className="text-lg font-semibold mb-6">Daily Activity ({months[selectedMonth]})</h3>
           {(filteredExpenses.length > 0 || filteredIncome.length > 0) ? (
-            <div className="h-[300px] w-full">
+            <div className="h-[350px] w-full pr-4">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={dailyData}>
+                <LineChart data={dailyData} margin={{ top: 20, right: 30, left: 0, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
                   <XAxis 
                     dataKey="date" 
@@ -191,23 +209,29 @@ export default function Stats() {
                     hide={true} 
                   />
                   <RechartsTooltip 
-                    cursor={{ fill: 'hsl(var(--muted)/0.2)' }}
+                    cursor={{ stroke: 'hsl(var(--primary))', strokeWidth: 1 }}
                     formatter={(value: number, name: string) => [`$${value.toFixed(2)}`, name === 'expense' ? 'Spending' : 'Earning']}
-                    contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
+                    contentStyle={{ borderRadius: '12px', border: 'none', backgroundColor: 'hsl(var(--card))', boxShadow: '0 4px 12px rgba(0,0,0,0.3)', color: 'hsl(var(--foreground))' }}
                   />
-                  <Bar 
+                  <Line 
+                    type="monotone"
                     dataKey="income" 
-                    fill="#10b981" 
-                    radius={[4, 4, 0, 0]} 
-                    barSize={8}
+                    stroke="#10b981" 
+                    strokeWidth={3}
+                    dot={{ fill: '#10b981', r: 4 }}
+                    activeDot={{ r: 6, strokeWidth: 0 }}
+                    label={<CustomizedLabel />}
                   />
-                  <Bar 
+                  <Line 
+                    type="monotone"
                     dataKey="expense" 
-                    fill="#ef4444" 
-                    radius={[4, 4, 0, 0]} 
-                    barSize={8}
+                    stroke="#ef4444" 
+                    strokeWidth={3}
+                    dot={{ fill: '#ef4444', r: 4 }}
+                    activeDot={{ r: 6, strokeWidth: 0 }}
+                    label={<CustomizedLabel />}
                   />
-                </BarChart>
+                </LineChart>
               </ResponsiveContainer>
             </div>
           ) : (
@@ -241,7 +265,7 @@ export default function Stats() {
                     </Pie>
                     <RechartsTooltip 
                       formatter={(value: number) => `$${(value / 100).toFixed(2)}`}
-                      contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
+                      contentStyle={{ borderRadius: '12px', border: 'none', backgroundColor: 'hsl(var(--card))', boxShadow: '0 4px 12px rgba(0,0,0,0.3)', color: 'hsl(var(--foreground))' }}
                     />
                   </PieChart>
                 </ResponsiveContainer>
@@ -287,7 +311,7 @@ export default function Stats() {
                     </Pie>
                     <RechartsTooltip 
                       formatter={(value: number) => `$${(value / 100).toFixed(2)}`}
-                      contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
+                      contentStyle={{ borderRadius: '12px', border: 'none', backgroundColor: 'hsl(var(--card))', boxShadow: '0 4px 12px rgba(0,0,0,0.3)', color: 'hsl(var(--foreground))' }}
                     />
                   </PieChart>
                 </ResponsiveContainer>
