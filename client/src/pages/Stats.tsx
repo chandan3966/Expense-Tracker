@@ -3,10 +3,10 @@ import { useMandatoryExpenses } from "@/hooks/use-mandatory-expenses";
 import { Loader2 } from "lucide-react";
 import { 
   PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip, 
-  LineChart, Line, XAxis, YAxis, CartesianGrid 
+  LineChart, Line, XAxis, YAxis, CartesianGrid, BarChart, Bar, Legend
 } from "recharts";
 import { CATEGORIES } from "@/components/ExpenseForm";
-import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay, startOfDay } from "date-fns";
+import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay, startOfWeek, endOfWeek, eachWeekOfInterval, isWithinInterval } from "date-fns";
 import { useState } from "react";
 import { 
   Select, 
@@ -109,7 +109,7 @@ export default function Stats() {
 
   const CHART_COLORS = ['#d49217', '#3b82f6', '#10b981', '#8b5cf6', '#ec4899', '#64748b'];
 
-  // --- Data Prep for Bar Chart (Selected Month) ---
+  // --- Data Prep for Daily Chart ---
   const daysInMonth = eachDayOfInterval({ start: startDate, end: endDate });
   const dailyData = daysInMonth.map(day => {
     const expense = filteredExpenses
@@ -120,6 +120,26 @@ export default function Stats() {
       .reduce((sum, exp) => sum + exp.amount, 0);
     return {
       date: format(day, "d"),
+      expense: expense / 100,
+      income: income / 100
+    };
+  });
+
+  // --- Data Prep for Weekly Chart ---
+  const weeksInMonth = eachWeekOfInterval({ start: startDate, end: endDate });
+  const weeklyData = weeksInMonth.map((weekStart, index) => {
+    const weekEnd = endOfWeek(weekStart);
+    const interval = { start: weekStart, end: weekEnd };
+    
+    const expense = filteredExpenses
+      .filter(exp => isWithinInterval(new Date(exp.date), interval))
+      .reduce((sum, exp) => sum + exp.amount, 0);
+    const income = filteredIncome
+      .filter(exp => isWithinInterval(new Date(exp.date), interval))
+      .reduce((sum, exp) => sum + exp.amount, 0);
+      
+    return {
+      name: `Week ${index + 1}`,
       expense: expense / 100,
       income: income / 100
     };
@@ -232,6 +252,58 @@ export default function Stats() {
                     label={<CustomizedLabel />}
                   />
                 </LineChart>
+              </ResponsiveContainer>
+            </div>
+          ) : (
+            <div className="h-[300px] flex items-center justify-center text-muted-foreground">
+              No data for this period
+            </div>
+          )}
+        </div>
+
+        {/* Weekly Spending & Earning Comparison */}
+        <div className="bg-card border border-border/50 rounded-3xl p-6 shadow-sm lg:col-span-2">
+          <h3 className="text-lg font-semibold mb-6">Weekly Comparison ({months[selectedMonth]})</h3>
+          {(filteredExpenses.length > 0 || filteredIncome.length > 0) ? (
+            <div className="h-[350px] w-full pr-4">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart 
+                  data={weeklyData} 
+                  margin={{ top: 20, right: 30, left: 0, bottom: 0 }}
+                  barGap={8}
+                >
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
+                  <XAxis 
+                    dataKey="name" 
+                    axisLine={false} 
+                    tickLine={false} 
+                    tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} 
+                    dy={10}
+                  />
+                  <YAxis hide={true} />
+                  <RechartsTooltip 
+                    cursor={{ fill: 'hsl(var(--muted)/0.2)' }}
+                    formatter={(value: number, name: string) => [`$${value.toFixed(2)}`, name === 'expense' ? 'Weekly Spending' : 'Weekly Earning']}
+                    contentStyle={{ borderRadius: '12px', border: 'none', backgroundColor: 'hsl(var(--card))', boxShadow: '0 4px 12px rgba(0,0,0,0.3)', color: 'hsl(var(--foreground))' }}
+                  />
+                  <Legend verticalAlign="top" height={36}/>
+                  <Bar 
+                    dataKey="income" 
+                    name="Earning"
+                    fill="#10b981" 
+                    radius={[4, 4, 0, 0]} 
+                    barSize={20}
+                    label={{ position: 'top', formatter: (v: number) => v > 0 ? `$${v.toFixed(0)}` : '', fontSize: 10, fill: 'hsl(var(--foreground))' }}
+                  />
+                  <Bar 
+                    dataKey="expense" 
+                    name="Spending"
+                    fill="#ef4444" 
+                    radius={[4, 4, 0, 0]} 
+                    barSize={20}
+                    label={{ position: 'top', formatter: (v: number) => v > 0 ? `$${v.toFixed(0)}` : '', fontSize: 10, fill: 'hsl(var(--foreground))' }}
+                  />
+                </BarChart>
               </ResponsiveContainer>
             </div>
           ) : (
