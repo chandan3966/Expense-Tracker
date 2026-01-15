@@ -88,54 +88,54 @@ export default function MandatoryExpenses() {
   if (isLoading) return <div>Loading...</div>;
 
   return (
-    <div className="space-y-8 pb-24 md:pb-8">
+    <div className="space-y-6 sm:space-y-8 pb-24 md:pb-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <h1 className="text-3xl font-bold font-display tracking-tight">Mandatory Expenses</h1>
+        <h1 className="text-2xl sm:text-3xl font-bold font-display tracking-tight">Mandatory Expenses</h1>
         
         <div className="flex items-center gap-2">
           <Select value={selectedMonth.toString()} onValueChange={(v) => setSelectedMonth(parseInt(v))}>
-            <SelectTrigger className="w-[140px] rounded-xl bg-background border-border shadow-sm">
+            <SelectTrigger className="w-[120px] sm:w-[140px] h-9 sm:h-10 rounded-xl bg-background border-border shadow-sm text-xs sm:text-sm">
               <SelectValue placeholder="Month" />
             </SelectTrigger>
             <SelectContent className="bg-popover border-border shadow-md">
               {months.map((m, i) => (
-                <SelectItem key={m} value={i.toString()}>{m}</SelectItem>
+                <SelectItem key={m} value={i.toString()} className="text-xs sm:text-sm">{m}</SelectItem>
               ))}
             </SelectContent>
           </Select>
 
           <Select value={selectedYear.toString()} onValueChange={(v) => setSelectedYear(parseInt(v))}>
-            <SelectTrigger className="w-[100px] rounded-xl bg-background border-border shadow-sm">
+            <SelectTrigger className="w-[90px] sm:w-[100px] h-9 sm:h-10 rounded-xl bg-background border-border shadow-sm text-xs sm:text-sm">
               <SelectValue placeholder="Year" />
             </SelectTrigger>
             <SelectContent className="bg-popover border-border shadow-md">
               {years.map(y => (
-                <SelectItem key={y} value={y.toString()}>{y}</SelectItem>
+                <SelectItem key={y} value={y.toString()} className="text-xs sm:text-sm">{y}</SelectItem>
               ))}
             </SelectContent>
           </Select>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card className="rounded-3xl p-4 bg-primary/5 border-primary/10">
-          <div className="text-sm text-muted-foreground font-medium">Monthly Income</div>
-          <div className="text-2xl font-bold text-emerald-600 font-display">${(totalIncome / 100).toFixed(2)}</div>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
+        <Card className="rounded-2xl sm:rounded-3xl p-3 sm:p-4 bg-primary/5 border-primary/10">
+          <div className="text-[10px] sm:text-sm text-muted-foreground font-medium">Monthly Income</div>
+          <div className="text-lg sm:text-2xl font-bold text-emerald-600 font-display">${(totalIncome / 100).toFixed(2)}</div>
         </Card>
-        <Card className="rounded-3xl p-4 bg-primary/5 border-primary/10">
-          <div className="text-sm text-muted-foreground font-medium">Total Expenses</div>
-          <div className="text-2xl font-bold text-destructive font-display">
+        <Card className="rounded-2xl sm:rounded-3xl p-3 sm:p-4 bg-primary/5 border-primary/10">
+          <div className="text-[10px] sm:text-sm text-muted-foreground font-medium">Total Expenses</div>
+          <div className="text-lg sm:text-2xl font-bold text-destructive font-display">
             ${((totalExpense + totalMandatory) / 100).toFixed(2)}
           </div>
-          <div className="text-[10px] text-muted-foreground mt-1 flex justify-between">
+          <div className="text-[8px] sm:text-[10px] text-muted-foreground mt-0.5 sm:mt-1 flex justify-between">
             <span>Manual: ${(totalExpense / 100).toFixed(2)}</span>
             <span>Mandatory: ${(totalMandatory / 100).toFixed(2)}</span>
           </div>
         </Card>
-        <Card className="rounded-3xl p-4 bg-primary/5 border-primary/10">
-          <div className="text-sm text-muted-foreground font-medium">Net Balance</div>
+        <Card className="rounded-2xl sm:rounded-3xl p-3 sm:p-4 bg-primary/5 border-primary/10">
+          <div className="text-[10px] sm:text-sm text-muted-foreground font-medium">Net Balance</div>
           <div className={cn(
-            "text-2xl font-bold font-display",
+            "text-lg sm:text-2xl font-bold font-display",
             netBalance >= 0 ? "text-emerald-600" : "text-destructive"
           )}>
             {netBalance >= 0 ? "+" : "-"}${(Math.abs(netBalance) / 100).toFixed(2)}

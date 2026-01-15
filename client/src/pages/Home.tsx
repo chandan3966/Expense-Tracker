@@ -69,15 +69,15 @@ export default function Home() {
   }
 
   return (
-    <div className="space-y-8 pb-24 md:pb-8 overflow-x-hidden">
+    <div className="space-y-6 sm:space-y-8 pb-24 md:pb-8 overflow-x-hidden">
       {/* Date Navigation */}
       <div className="flex items-center justify-between px-1">
-        <Button variant="ghost" size="icon" onClick={handlePrevMonth} className="rounded-full">
-          <ChevronLeft className="w-5 h-5" />
+        <Button variant="ghost" size="icon" onClick={handlePrevMonth} className="rounded-full h-8 w-8 sm:h-10 sm:w-10">
+          <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
         </Button>
-        <h2 className="text-xl font-bold font-display">{format(currentDate, "MMMM yyyy")}</h2>
-        <Button variant="ghost" size="icon" onClick={handleNextMonth} className="rounded-full">
-          <ChevronRight className="w-5 h-5" />
+        <h2 className="text-lg sm:text-xl font-bold font-display">{format(currentDate, "MMMM yyyy")}</h2>
+        <Button variant="ghost" size="icon" onClick={handleNextMonth} className="rounded-full h-8 w-8 sm:h-10 sm:w-10">
+          <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
         </Button>
       </div>
 
@@ -94,64 +94,64 @@ export default function Home() {
           if (info.offset.x > 100) handlePrevMonth();
           else if (info.offset.x < -100) handleNextMonth();
         }}
-        className="space-y-8 touch-none"
+        className="space-y-6 sm:space-y-8 touch-none"
       >
         {/* Header / Summary */}
-        <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
-          <div className="bg-gradient-to-br from-primary to-emerald-600 rounded-2xl md:rounded-3xl p-4 md:p-6 text-white shadow-xl shadow-primary/20 relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-24 h-24 md:w-32 md:h-32 bg-white/10 rounded-full blur-2xl md:blur-3xl -mr-8 -mt-8 md:-mr-10 md:-mt-10" />
+        <section className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
+          <div className="bg-gradient-to-br from-primary to-emerald-600 rounded-xl sm:rounded-3xl p-3 sm:p-6 text-white shadow-xl shadow-primary/20 relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-16 h-16 sm:w-32 sm:h-32 bg-white/10 rounded-full blur-xl sm:blur-3xl -mr-4 -mt-4 sm:-mr-10 sm:-mt-10" />
             <div className="relative z-10">
-              <h2 className="text-primary-foreground/80 text-xs md:text-base font-medium mb-0.5 md:mb-1">Expense</h2>
-              <div className="text-lg md:text-2xl font-bold font-display tracking-tight">
+              <h2 className="text-primary-foreground/80 text-[10px] sm:text-base font-medium mb-0.5">Expense</h2>
+              <div className="text-base sm:text-2xl font-bold font-display tracking-tight">
                 ${(totalExpense / 100).toFixed(2)}
               </div>
-              <div className="mt-2 md:mt-4 flex items-center text-[10px] md:text-xs bg-white/10 w-fit px-1.5 md:px-2 py-0.5 md:py-1 rounded-full backdrop-blur-sm">
-                <TrendingDown className="w-2.5 h-2.5 md:w-3 md:h-3 mr-1" />
+              <div className="mt-1 sm:mt-4 flex items-center text-[8px] sm:text-xs bg-white/10 w-fit px-1 sm:px-2 py-0.5 rounded-full backdrop-blur-sm">
+                <TrendingDown className="w-2 h-2 sm:w-3 sm:h-3 mr-1" />
                 <span>{format(currentDate, "MMM")}</span>
               </div>
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl md:rounded-3xl p-4 md:p-6 text-white shadow-xl shadow-emerald-500/20 relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-24 h-24 md:w-32 md:h-32 bg-white/10 rounded-full blur-2xl md:blur-3xl -mr-8 -mt-8 md:-mr-10 md:-mt-10" />
+          <div className="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl sm:rounded-3xl p-3 sm:p-6 text-white shadow-xl shadow-emerald-500/20 relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-16 h-16 sm:w-32 sm:h-32 bg-white/10 rounded-full blur-xl sm:blur-3xl -mr-4 -mt-4 sm:-mr-10 sm:-mt-10" />
             <div className="relative z-10">
-              <h2 className="text-primary-foreground/80 text-xs md:text-base font-medium mb-0.5 md:mb-1">Income</h2>
-              <div className="text-lg md:text-2xl font-bold font-display tracking-tight">
+              <h2 className="text-primary-foreground/80 text-[10px] sm:text-base font-medium mb-0.5">Income</h2>
+              <div className="text-base sm:text-2xl font-bold font-display tracking-tight">
                 ${(totalIncome / 100).toFixed(2)}
               </div>
-              <div className="mt-2 md:mt-4 flex items-center text-[10px] md:text-xs bg-white/10 w-fit px-1.5 md:px-2 py-0.5 md:py-1 rounded-full backdrop-blur-sm">
-                <Wallet className="w-2.5 h-2.5 md:w-3 md:h-3 mr-1" />
+              <div className="mt-1 sm:mt-4 flex items-center text-[8px] sm:text-xs bg-white/10 w-fit px-1 sm:px-2 py-0.5 rounded-full backdrop-blur-sm">
+                <Wallet className="w-2 h-2 sm:w-3 sm:h-3 mr-1" />
                 <span>{format(currentDate, "MMM")}</span>
               </div>
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl md:rounded-3xl p-4 md:p-6 text-white shadow-xl shadow-blue-500/20 relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-24 h-24 md:w-32 md:h-32 bg-white/10 rounded-full blur-2xl md:blur-3xl -mr-8 -mt-8 md:-mr-10 md:-mt-10" />
+          <div className="bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl sm:rounded-3xl p-3 sm:p-6 text-white shadow-xl shadow-blue-500/20 relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-16 h-16 sm:w-32 sm:h-32 bg-white/10 rounded-full blur-xl sm:blur-3xl -mr-4 -mt-4 sm:-mr-10 sm:-mt-10" />
             <div className="relative z-10">
-              <h2 className="text-primary-foreground/80 text-xs md:text-base font-medium mb-0.5 md:mb-1">Mandatory</h2>
-              <div className="text-lg md:text-2xl font-bold font-display tracking-tight">
+              <h2 className="text-primary-foreground/80 text-[10px] sm:text-base font-medium mb-0.5">Mandatory</h2>
+              <div className="text-base sm:text-2xl font-bold font-display tracking-tight">
                 ${(totalMandatoryMonthly / 100).toFixed(2)}
               </div>
-              <div className="mt-2 md:mt-4 flex items-center text-[10px] md:text-xs bg-white/10 w-fit px-1.5 md:px-2 py-0.5 md:py-1 rounded-full backdrop-blur-sm">
-                <Calendar className="w-2.5 h-2.5 md:w-3 md:h-3 mr-1" />
-                <span className="truncate max-w-[60px] md:max-w-none">${(dailyMandatoryAmount / 100).toFixed(2)}/d</span>
+              <div className="mt-1 sm:mt-4 flex items-center text-[8px] sm:text-xs bg-white/10 w-fit px-1 sm:px-2 py-0.5 rounded-full backdrop-blur-sm">
+                <Calendar className="w-2 h-2 sm:w-3 sm:h-3 mr-1" />
+                <span className="truncate max-w-[50px] sm:max-w-none">${(dailyMandatoryAmount / 100).toFixed(2)}/d</span>
               </div>
             </div>
           </div>
 
-          <div className="bg-card border border-border/50 rounded-2xl md:rounded-3xl p-4 md:p-6 shadow-sm hover:shadow-md transition-shadow">
+          <div className="bg-card border border-border/50 rounded-xl sm:rounded-3xl p-3 sm:p-6 shadow-sm hover:shadow-md transition-shadow">
             <div className="flex items-start justify-between h-full flex-col">
               <div>
-                <h2 className="text-muted-foreground text-xs md:text-base font-medium mb-0.5 md:mb-1">Net Balance</h2>
+                <h2 className="text-muted-foreground text-[10px] sm:text-base font-medium mb-0.5">Net Balance</h2>
                 <div className={cn(
-                  "text-lg md:text-2xl font-bold font-display",
+                  "text-base sm:text-2xl font-bold font-display",
                   balance >= 0 ? "text-emerald-600" : "text-destructive"
                 )}>
                   {balance >= 0 ? "+" : "-"}${(Math.abs(balance) / 100).toFixed(2)}
                 </div>
               </div>
-              <div className="mt-1 md:mt-2 text-[10px] md:text-xs text-muted-foreground italic truncate w-full">
+              <div className="mt-1 text-[8px] sm:text-xs text-muted-foreground italic truncate w-full">
                 Post-mandatory
               </div>
             </div>
@@ -159,7 +159,7 @@ export default function Home() {
         </section>
 
         {/* Transactions List */}
-        <section className="space-y-6">
+        <section className="space-y-4 sm:space-y-6">
           {currentMonthExpenses.length === 0 ? (
             <div className="text-center py-20 bg-muted/30 rounded-3xl border border-dashed border-border">
               <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
