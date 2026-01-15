@@ -74,9 +74,14 @@ export function ExpenseForm({ defaultValues, onSubmit, isPending, onCancel }: Ex
   const filteredCategories = CATEGORIES.filter(c => c.type === selectedType);
 
   const handleFormSubmit = (data: z.infer<typeof formSchema>) => {
-    // Convert dollars to cents before sending to API
+    // Keep local time but ensure it's a valid Date object
+    const localDate = new Date(data.date);
+    // If the input was just a date string "YYYY-MM-DD", it might be interpreted as UTC.
+    // We want to ensure it's treated as the user's local day.
+    
     onSubmit({
       ...data,
+      date: localDate,
       amount: Math.round(data.amount * 100),
     });
   };
@@ -158,8 +163,15 @@ export function ExpenseForm({ defaultValues, onSubmit, isPending, onCancel }: Ex
                   <Input 
                     type="date" 
                     {...field} 
-                    value={field.value instanceof Date ? field.value.toISOString().split('T')[0] : field.value}
-                    onChange={(e) => field.onChange(new Date(e.target.value))}
+                    value={field.value instanceof Date ? format(field.value, "yyyy-MM-dd") : field.value}
+                    onChange={(e) => {
+                      const [year, month, day] = e.target.value.split('-').map(Number);
+                      const date = new Date();
+                      date.setFullYear(year);
+                      date.setMonth(month - 1);
+                      date.setDate(day);
+                      field.onChange(date);
+                    }}
                     className="h-12 rounded-xl"
                   />
                 </FormControl>

@@ -3,7 +3,7 @@ import { useExpenses, useDeleteExpense } from "@/hooks/use-expenses";
 import { useMandatoryExpenses } from "@/hooks/use-mandatory-expenses";
 import { ExpenseCard } from "@/components/ExpenseCard";
 import { ExpenseForm } from "@/components/ExpenseForm";
-import { format, isSameDay, isSameMonth, getDaysInMonth, addMonths, subMonths } from "date-fns";
+import { format, isSameDay, isSameMonth, getDaysInMonth, addMonths, subMonths, startOfDay } from "date-fns";
 import { type Expense } from "@shared/schema";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Loader2, TrendingDown, Wallet, Calendar, ChevronLeft, ChevronRight } from "lucide-react";
@@ -175,9 +175,9 @@ export default function Home() {
               {sortedDates.map((date) => (
                 <div key={date}>
                   <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3 px-1">
-                    {isSameDay(new Date(date), new Date()) 
+                    {isSameDay(startOfDay(new Date(date)), startOfDay(new Date())) 
                       ? "Today" 
-                      : isSameDay(new Date(date), new Date(Date.now() - 86400000))
+                      : isSameDay(startOfDay(new Date(date)), startOfDay(new Date(Date.now() - 86400000)))
                         ? "Yesterday"
                         : format(new Date(date), "MMMM d, yyyy")}
                   </h3>
