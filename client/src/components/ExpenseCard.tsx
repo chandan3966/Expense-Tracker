@@ -32,6 +32,12 @@ export function ExpenseCard({ expense, onEdit, onDelete }: ExpenseCardProps) {
           <span className="truncate">{category.label}</span>
           <span className="w-1 h-1 rounded-full bg-border" />
           <span>{format(new Date(expense.date), "MMM d")}</span>
+          {expense.timeSpent && (
+            <>
+              <span className="w-1 h-1 rounded-full bg-border" />
+              <span>{expense.timeSpent}h</span>
+            </>
+          )}
         </div>
       </div>
 

@@ -57,14 +57,16 @@ export function ExpenseForm({ defaultValues, onSubmit, isPending, onCancel }: Ex
       title: "",
       amount: 0,
       category: "Food",
-      type: (defaultValues?.type as "expense" | "income") || "expense",
+      type: "expense",
       icon: "Utensils",
       description: "",
       timeSpent: 0,
-      date: defaultValues?.date ? new Date(defaultValues.date) : new Date(),
+      date: new Date(),
       ...defaultValues,
       // Convert incoming cents to dollars for the form
       amount: defaultValues?.amount ? defaultValues.amount / 100 : 0,
+      date: defaultValues?.date ? new Date(defaultValues.date) : new Date(),
+      type: (defaultValues?.type as "expense" | "income") || "expense",
     },
   });
 
@@ -208,27 +210,26 @@ export function ExpenseForm({ defaultValues, onSubmit, isPending, onCancel }: Ex
             )}
           />
 
-          {selectedType === "income" && (
-            <FormField
-              control={form.control}
-              name="timeSpent"
-              render={({ field }) => (
-                <FormItem className="col-span-2">
-                  <FormLabel>Time Spent (minutes)</FormLabel>
-                  <FormControl>
-                    <Input 
-                      type="number" 
-                      placeholder="e.g. 30" 
-                      {...field} 
-                      value={field.value || ""}
-                      className="h-12 rounded-xl" 
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          )}
+          <FormField
+            control={form.control}
+            name="timeSpent"
+            render={({ field }) => (
+              <FormItem className="col-span-2">
+                <FormLabel>Time Spent (hours)</FormLabel>
+                <FormControl>
+                  <Input 
+                    type="number" 
+                    step="0.1"
+                    placeholder="e.g. 1.5" 
+                    {...field} 
+                    value={field.value || ""}
+                    className="h-12 rounded-xl" 
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
           <FormField
             control={form.control}
