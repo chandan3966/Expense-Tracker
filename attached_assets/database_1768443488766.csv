@@ -1,0 +1,351 @@
+date,time_spent,amount,title,type
+1/13/2026,2,85,ride to and from Springfield,income
+1/13/2026,2,60,ride to hopkinton and Framingham,income
+1/12/2026,2,55,spring field,income
+1/12/2026,2,55,Boston,income
+1/12/2026,2,50,Boston,income
+1/12/2026,2,35.75,dash,income
+1/11/2026,5,89.75,dash,income
+1/11/2026,2,60,ride from Boston,income
+1/11/2026,2,65,ride from. Boston,income
+1/11/2026,2,120,ride from vivek flowers,income
+1/11/2026,2,53,dash,income
+1/10/2026,5,127.5,dash,income
+1/10/2026,2,65,ride to Framingham and Peabody,income
+1/9/2026,3,49.25,dash,income
+1/9/2026,3,48.75,dash,income
+1/9/2026,2,50,ride to Boston,income
+1/9/2026,2,32.5,dash,income
+1/9/2026,1,30,ride to Northborough,income
+1/9/2026,1,30,ride from Marlboro,income
+1/9/2026,1,20,ride from Solomon,income
+1/8/2026,5,115.5,dash,income
+1/8/2026,2,50,ride from Boston,income
+1/8/2026,2,50,ride from Boston,income
+1/7/2026,17,25,ride to Framingham,income
+1/7/2026,2,22.25,dash,income
+1/7/2026,2,67.55,dash,income
+1/7/2026,2,57,dash,income
+1/7/2026,2,55,ride to Boston,income
+1/7/2026,1,25,ride from framing,income
+1/6/2026,8,200,ride to and from newy,income
+1/5/2026,3,100,Boston,income
+1/5/2026,2,110,dash,income
+1/5/2026,2,50,from Boston,income
+1/4/2026,5,125,dash,income
+1/4/2026,5,67,dash,income
+1/4/2026,1,30,ride to Framingham,income
+1/3/2026,12,50,ride from Boston,income
+1/3/2026,6,109.25,dash,income
+1/3/2026,2,50,ride to Boston,income
+1/3/2026,1,55,ride to Boston and Framingham,income
+1/3/2026,1,50,ride from Boston,income
+1/2/2026,20,50,ride to Boston,income
+1/2/2026,3,56,dash,income
+1/2/2026,1,13.25,dash,income
+1/2/2026,1,40,ride from lowell,income
+1/2/2026,1,35,ride to Framingham,income
+1/1/2026,3,64,edible,income
+1/1/2026,2,83,dash,income
+1/1/2026,2,100,to boston,income
+12/31/2025,4,140,ride from Albany,income
+12/31/2025,4,120,ride to and from Boston,income
+12/31/2025,1,50,ride to Boston,income
+12/31/2025,1,40,Lowell,income
+12/30/2025,1,45,ride to and from Leominister,income
+12/30/2025,1,30,ride to Solomon,income
+12/30/2025,0,93,dash,income
+12/25/2025,14,120,vivek flowers,income
+12/25/2025,0,60,Boston,income
+12/24/2025,0,50,ride from Boston,income
+12/23/2025,1,240,edible,income
+12/23/2025,0,24,Marlboro,income
+12/22/2025,8,216,edible,income
+12/22/2025,2,50,ride from Boston,income
+12/22/2025,0,24,ride from Marlboro,income
+12/21/2025,4,80,edible,income
+12/21/2025,2,53.75,dash,income
+12/21/2025,1,30,tried to Framingham,income
+12/21/2025,0,24,ride to Marlboro,income
+12/20/2025,4,104,edible,income
+12/20/2025,2,40,Cambridge,income
+12/20/2025,2,80,to and from Boston,income
+12/20/2025,1,50,Nashua,income
+12/20/2025,1,48,Marlboro,income
+12/20/2025,0,12.25,dash,income
+12/19/2025,3,80,deliverys edible,income
+12/19/2025,2,55,ride from Boston,income
+12/19/2025,2,24.25,dash,income
+12/19/2025,2,48,ride to and from Marlboro,income
+12/19/2025,2,35,ride from Framingham,income
+12/19/2025,1,30,ride to Framingham,income
+12/18/2025,11,90,up and down Lowell,income
+12/18/2025,4,90,lowell,income
+12/18/2025,1,45,Boston,income
+12/18/2025,1,48,Marlborough,income
+12/17/2025,4,88,edible,income
+12/17/2025,2,32.5,dash,income
+12/17/2025,0,20,ride from Marlboro,income
+12/16/2025,21,15,Hudson,income
+12/16/2025,2,32.25,dash,income
+12/16/2025,1,49.9,dash,income
+12/16/2025,1,56,leo,income
+12/15/2025,2,55,ride from Boston,income
+12/15/2025,2,45,ride to Lowell,income
+12/15/2025,1,45,ride from Lowell,income
+12/15/2025,1,60,ride to Boston,income
+12/15/2025,1,16.85,dash,income
+12/14/2025,2,60,Boston,income
+12/14/2025,2,120,Boston,income
+12/14/2025,1,34.46,dash,income
+12/14/2025,1,55,Boston,income
+12/14/2025,1,30,Framingham,income
+12/13/2025,2,70,Cambridge,income
+12/13/2025,2,55,Boston,income
+12/13/2025,2,95,ride to boston,income
+12/13/2025,2,50,ride to nashua,income
+12/13/2025,1,26.77,dash,income
+12/13/2025,1,20,ride from edible,income
+12/13/2025,0,30,dash,income
+12/12/2025,2,38.45,dash,income
+12/12/2025,2,45,ride from Boston,income
+12/12/2025,2,50,boston,income
+12/12/2025,1,55,ride to Boston,income
+12/12/2025,1,50,ride to Boston,income
+12/12/2025,1,40,to Framingham,income
+12/12/2025,1,50,ride it to Boston,income
+12/11/2025,4,90,ride to and from Louisville,income
+12/11/2025,3,58.5,,income
+12/11/2025,2,100,ride to Boston for two,income
+12/11/2025,1,15,right to southborough,income
+12/10/2025,15,85,ride to airport and Quincy,income
+12/10/2025,2,50,Boston,income
+12/10/2025,2,43.22,dash,income
+12/10/2025,2,75,ride to Boston and everet,income
+12/10/2025,1,16.5,dash,income
+12/9/2025,4,90,ride from Lowell,income
+12/9/2025,3,105.45,dash,income
+12/9/2025,2,60,ride to Boston,income
+12/8/2025,23,125.75,dash,income
+12/8/2025,4,90,ride to and from Lowell,income
+12/7/2025,2,42,dash,income
+12/7/2025,2,51.75,dash,income
+12/7/2025,1,40,ready to Burlington,income
+12/7/2025,1,50,ride to nashua,income
+12/7/2025,1,15,ride from madhav to Worcester,income
+12/7/2025,0,18.5,dash,income
+12/6/2025,3,93,dash,income
+12/6/2025,3,90,newton shifting,income
+12/6/2025,1,50,Boston,income
+12/6/2025,1,45,fro. Boston,income
+12/5/2025,4,90,ride to and from Lowell,income
+12/5/2025,2,50,ride to Boston,income
+12/5/2025,2,50,ride from Boston,income
+12/5/2025,1,40,water town,income
+12/5/2025,1,45,ride to Boston,income
+12/5/2025,1,18.75,dash,income
+12/4/2025,4,90,lowell,income
+12/4/2025,4,60,appi from lowell,income
+12/4/2025,1,45,sagus,income
+12/3/2025,3,46,dash,income
+12/3/2025,3,40,edible,income
+12/3/2025,1,55,ride to Framingham and Boston,income
+12/3/2025,1,30,ride from Framingham,income
+12/3/2025,1,33.25,dash,income
+12/3/2025,1,40,Newton,income
+12/3/2025,0,40,fro. Boston,income
+12/1/2025,4,90,ride to and from lowell,income
+12/1/2025,2,22.25,dash,income
+12/1/2025,1,13.75,dash,income
+11/30/2025,2,50,right from Boston,income
+11/30/2025,2,60,right from Boston,income
+11/30/2025,2,50,ride from Rhode Island,income
+11/30/2025,2,55,right to Boston,income
+11/30/2025,1,25,Framingham,income
+11/29/2025,2,55,ride from Boston,income
+11/29/2025,1,30,ride to Franklin,income
+11/29/2025,1,16.25,dash,income
+11/29/2025,1,20,ride to India nart,income
+11/29/2025,1,15,ride to upton,income
+11/28/2025,1,55,ride to Boston,income
+11/28/2025,1,30,ride to Woonsocket,income
+11/28/2025,1,24.75,dash,income
+11/28/2025,1,18,ride to Uxbridge,income
+11/28/2025,1,20.74,dash,income
+11/27/2025,2,90,ride to and from Boston,income
+11/27/2025,2,50,flight from Boston,income
+11/27/2025,2,50,ride to ri,income
+11/27/2025,2,50,ride from Boston,income
+11/27/2025,1,5.5,dash,income
+11/26/2025,2,70,Plymouth,income
+11/26/2025,2,40,newton,income
+11/26/2025,2,30,Framingham,income
+11/26/2025,2,120,vivek flowers,income
+11/25/2025,4,90,ride to and from Lowell,income
+11/25/2025,4,100,ride to Connecticut,income
+11/25/2025,2,40,newton,income
+11/24/2025,4,100,ride to New Haven,income
+11/24/2025,3,45,"ride to Boston and newton,",income
+11/24/2025,2,50,ride to Boston,income
+11/24/2025,2,50,ride from ri,income
+11/24/2025,2,50,ride from Boston,income
+11/24/2025,2,45,ride from lowell,income
+11/24/2025,1,25,ride to Framingham,income
+11/23/2025,5,85.2,dash,income
+11/23/2025,3,60,ride to Milton and Framingham,income
+11/23/2025,1,25,ride from Framingham,income
+11/22/2025,4,83.1,dash,income
+11/22/2025,2,50,train from Boston to Worcester,income
+11/22/2025,2,80,ready to Boston,income
+11/22/2025,2,55,right from Boston,income
+11/22/2025,2,50,ride to Boston,income
+11/21/2025,4,90,ride to and from Lowell,income
+11/21/2025,2,54.95,dash,income
+11/21/2025,2,50,ride to ri,income
+11/21/2025,1,18,ride to Uxbridge,income
+11/21/2025,1,40,ride to Newton,income
+11/21/2025,1,12.5,dash,income
+11/21/2025,1,10,ride from Northborough,income
+11/20/2025,4,90,ride to and from Lowell,income
+11/20/2025,4,75,ride to and from Boston,income
+11/20/2025,2,60,ride to Lawrence,income
+11/20/2025,1,15.75,dash,income
+11/20/2025,1,6.5,dash,income
+11/20/2025,1,22,ride to Framingham,income
+11/20/2025,1,13.25,dash,income
+11/19/2025,2,40,trade it too Newton,income
+11/19/2025,2,70,ride from Framingham,income
+11/19/2025,2,25,tried it to Framingham,income
+11/19/2025,1,30,ride to Framingham,income
+11/19/2025,1,19.34,dash,income
+11/18/2025,4,90,ride to and from Lowell,income
+11/18/2025,1,30,ride from Framingham,income
+11/18/2025,1,50,ride to Boston,income
+11/18/2025,1,22,ride to Framingham,income
+11/18/2025,1,18,ride from Marlboro,income
+11/18/2025,1,13.75,dadg,income
+11/17/2025,4,90,ride to and from Lowell,income
+11/17/2025,2,50,ride from ri,income
+11/17/2025,1,29.2,dash,income
+11/17/2025,1,30,ride to Framingham,income
+11/16/2025,3,46.65,dash,income
+11/16/2025,3,90,ride to Boston,income
+11/16/2025,2,50,ride from Boston,income
+11/16/2025,2,30,ride from Framingham and natick,income
+11/16/2025,1,23,dash,income
+11/15/2025,2,54.75,dash,income
+11/15/2025,2,50,ride to Cambridge and Marlboro,income
+11/15/2025,2,36,ride to natick,income
+11/15/2025,1,50,from Boston,income
+11/15/2025,1,36,ride from Marlboro and natick,income
+11/15/2025,1,30,ride to Natick,income
+11/15/2025,0,7.5,dash,income
+11/15/2025,0,14.15,dash,income
+11/14/2025,4,90,ride to and from Lowell,income
+11/14/2025,2,50,ride to RI,income
+11/14/2025,1,40,ride to Newton,income
+11/14/2025,1,18,dash,income
+11/14/2025,1,30,ride from natick,income
+11/14/2025,1,30,ride to Framingham,income
+11/14/2025,1,20,Marlboro+ delivery,income
+11/13/2025,4,90,ride to and from Lowell,income
+11/13/2025,2,26.25,dash,income
+11/13/2025,2,40.6,dash,income
+11/13/2025,1,21.1,dash,income
+11/13/2025,1,40,ride to Boston,income
+11/12/2025,3,46.25,🥣 dash,income
+11/12/2025,2,47.06,dash,income
+11/12/2025,2,32.25,🥣 dash,income
+11/12/2025,1,33.11,🥣 dash,income
+11/12/2025,1,15,ride to Marlborough,income
+11/12/2025,1,40,ride to Newton,income
+11/12/2025,0,10.25,🥣dash,income
+11/11/2025,2,50,ride from Boston,income
+11/11/2025,1,13.5,🥣 dash,income
+11/11/2025,1,31.25,🥣 dash,income
+11/11/2025,1,30,ride to natick,income
+11/11/2025,1,17.12,🥣 dash,income
+11/11/2025,1,45,ride to Lowell,income
+11/11/2025,1,17,🥣 dash,income
+11/11/2025,1,16.75,🥣 dash,income
+11/11/2025,1,10.75,🥣 dash,income
+11/10/2025,2,50,ride to Boston,income
+11/10/2025,2,80,ride from Boston,income
+11/10/2025,2,50,Boston,income
+11/10/2025,2,45,ride from Lowell,income
+11/10/2025,1,45,ride to lowell,income
+11/9/2025,3,96.62,🥣 dash,income
+11/9/2025,2,29.5,🥣 dash,income
+11/9/2025,2,42.75,🥣 dash,income
+11/9/2025,1,36,ride to Framingham,income
+11/9/2025,1,10,ride to northborough and Hudson,income
+11/9/2025,1,15,ride to clinton,income
+11/9/2025,1,30,ride from Framingham,income
+11/9/2025,0,13.75,🥣dash,income
+11/8/2025,2,50,right from Boston airport,income
+11/8/2025,2,50,ride to Cambridge,income
+11/8/2025,1,27,ride from Marlborough and Framingham,income
+11/8/2025,1,24,to Hudson and Marlborough,income
+11/8/2025,1,18,ride to Uxbridge,income
+11/8/2025,1,15,ride from Upton,income
+11/7/2025,2,50,ride to Boston,income
+11/7/2025,2,50,ride from Burlington,income
+11/7/2025,2,28.75,🥣 dash,income
+11/7/2025,2,13,🥣 dash,income
+11/7/2025,1,7,🥣dash,income
+11/7/2025,1,45,ride to Lowell,income
+11/7/2025,1,45,ride from Lowell,income
+11/7/2025,1,10,ride to northborough,income
+11/7/2025,1,10.75,🥣 dash,income
+11/7/2025,0,20,ride from Northborough,income
+11/6/2025,2,45,ride from Louisville,income
+11/6/2025,1,35,ride to natick,income
+11/6/2025,1,20,ride from Northborough,income
+11/6/2025,1,45,Lowell,income
+11/6/2025,1,22,ride from Framingham,income
+11/6/2025,1,20,northborough,income
+11/6/2025,1,15,ride to Rutland,income
+11/6/2025,1,11.25,🥣dash,income
+11/6/2025,0,18,ride to Uxbridge,income
+11/5/2025,2,33,🥣dash,income
+11/5/2025,1,30,Framingham,income
+11/5/2025,1,20,ride from Northborough,income
+11/5/2025,1,18,ride to Oxbridge,income
+11/5/2025,1,20,ride to northborough,income
+11/5/2025,1,15,right from Clinton,income
+11/4/2025,4,150,ride to Pittsfield,income
+11/4/2025,3,27.25,🥣 dash,income
+11/4/2025,1,34.25,🥣 dash,income
+11/4/2025,1,3.75,🥣 dash,income
+11/3/2025,4,41,🥣dash,income
+11/3/2025,4,150,round trip to Connecticut,income
+11/3/2025,2,39.75,🥣 dash,income
+11/3/2025,0,18,from Solomon pond Mall,income
+11/2/2025,3,70,Plymouth,income
+11/2/2025,1,17.75,🥣 dash,income
+11/2/2025,1,13.5,🥣 dash,income
+11/2/2025,1,24,ride to Berlin and Hudson,income
+11/2/2025,1,15,Clinton ride,income
+11/2/2025,0,25,ride from Monroe and Hudson,income
+11/2/2025,0,9,ride ride to Oxford,income
+11/2/2025,0,12,ride to West Boylston,income
+11/1/2025,5,103.84,🥣 dash,income
+11/1/2025,2,120,Vivek flowers delivery,income
+11/1/2025,2,50,ride to Boston,income
+11/1/2025,2,50,ride from Boston,income
+11/1/2025,2,21.75,🥣 dash,income
+11/1/2025,1,50,trip to Boston,income
+11/1/2025,0,16.75,🥣 dash,income
+10/31/2025,4,33.5,🥣 dash,income
+10/31/2025,2,45,ride to UMass Lowell,income
+10/31/2025,2,14.7,🥣 dash,income
+10/31/2025,2,50,tried to Rhode Island,income
+10/31/2025,1,50,trip ride to New Hampshire,income
+10/31/2025,1,45,ride from Lowell,income
+10/31/2025,1,18,ride to Uxbridge,income
+10/30/2025,3,45,lowell morning,income
+10/30/2025,3,45,Lowell evening,income
+10/30/2025,2,50,to Boston airport,income
+10/30/2025,1,15,to Marlborough,income
+1/13/2026,2,28.5,dash,income
+1/13/2026,0,20,ride to Solomon,income
