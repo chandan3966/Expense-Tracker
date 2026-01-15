@@ -122,10 +122,10 @@ export default function Stats() {
         
         <div className="flex items-center gap-2">
           <Select value={selectedMonth.toString()} onValueChange={(v) => setSelectedMonth(parseInt(v))}>
-            <SelectTrigger className="w-[140px]">
+            <SelectTrigger className="w-[140px] bg-background border-border shadow-sm rounded-xl">
               <SelectValue placeholder="Month" />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="bg-popover border-border shadow-md">
               {months.map((m, i) => (
                 <SelectItem key={m} value={i.toString()}>{m}</SelectItem>
               ))}
@@ -133,10 +133,10 @@ export default function Stats() {
           </Select>
 
           <Select value={selectedYear.toString()} onValueChange={(v) => setSelectedYear(parseInt(v))}>
-            <SelectTrigger className="w-[100px]">
+            <SelectTrigger className="w-[100px] bg-background border-border shadow-sm rounded-xl">
               <SelectValue placeholder="Year" />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="bg-popover border-border shadow-md">
               {years.map(y => (
                 <SelectItem key={y} value={y.toString()}>{y}</SelectItem>
               ))}
