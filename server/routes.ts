@@ -5,15 +5,6 @@ import { api } from "@shared/routes";
 import { z } from "zod";
 import { insertExpenseSchema } from "@shared/schema";
 
-function toTitleCase(str: string | null | undefined): string {
-  if (!str) return "";
-  return str
-    .toLowerCase()
-    .split(' ')
-    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ');
-}
-
 export async function registerRoutes(
   httpServer: Server,
   app: Express
@@ -42,13 +33,6 @@ export async function registerRoutes(
         timeSpent: z.coerce.number().optional().nullable(),
       });
       const input = bodySchema.parse(req.body);
-      
-      // Beautify text
-      input.title = toTitleCase(input.title);
-      if (input.description) {
-        input.description = input.description.charAt(0).toUpperCase() + input.description.slice(1);
-      }
-      
       const expense = await storage.createExpense(input);
       res.status(201).json(expense);
     } catch (err) {
@@ -69,16 +53,7 @@ export async function registerRoutes(
           date: z.coerce.date(),
       })).parse(req.body);
       
-      // Beautify texts
-      const beautifiedInput = input.map(item => ({
-        ...item,
-        title: toTitleCase(item.title),
-        description: item.description 
-          ? item.description.charAt(0).toUpperCase() + item.description.slice(1) 
-          : item.description
-      }));
-      
-      const newExpenses = await storage.createExpensesBulk(beautifiedInput);
+      const newExpenses = await storage.createExpensesBulk(input);
       res.status(201).json(newExpenses);
     } catch (err) {
       if (err instanceof z.ZodError) {
@@ -98,15 +73,6 @@ export async function registerRoutes(
         date: z.coerce.date().optional(),
       });
       const input = bodySchema.parse(req.body);
-      
-      // Beautify text
-      if (input.title) {
-        input.title = toTitleCase(input.title);
-      }
-      if (input.description) {
-        input.description = input.description.charAt(0).toUpperCase() + input.description.slice(1);
-      }
-      
       const updated = await storage.updateExpense(Number(req.params.id), input);
       if (!updated) {
         return res.status(404).json({ message: 'Expense not found' });
