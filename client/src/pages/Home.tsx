@@ -3,11 +3,13 @@ import { useExpenses, useDeleteExpense } from "@/hooks/use-expenses";
 import { useMandatoryExpenses } from "@/hooks/use-mandatory-expenses";
 import { ExpenseCard } from "@/components/ExpenseCard";
 import { ExpenseForm } from "@/components/ExpenseForm";
-import { format, isSameDay, isSameMonth, getDaysInMonth } from "date-fns";
+import { format, isSameDay, isSameMonth, getDaysInMonth, addMonths, subMonths } from "date-fns";
 import { type Expense } from "@shared/schema";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { Loader2, TrendingDown, Wallet, Calendar } from "lucide-react";
+import { Loader2, TrendingDown, Wallet, Calendar, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { motion, AnimatePresence } from "framer-motion";
+import { Button } from "@/components/ui/button";
 
 export default function Home() {
   const { data: expenses, isLoading: expensesLoading } = useExpenses();
@@ -15,17 +17,17 @@ export default function Home() {
   const deleteExpense = useDeleteExpense();
   
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
+  const [currentDate, setCurrentDate] = useState(new Date());
   
-  const currentMonth = new Date();
-  const daysInMonth = getDaysInMonth(currentMonth);
+  const daysInMonth = getDaysInMonth(currentDate);
   
   const currentMonthExpenses = expenses?.filter(exp => 
-    isSameMonth(new Date(exp.date), currentMonth)
+    isSameMonth(new Date(exp.date), currentDate)
   ) || [];
 
   // Calculate mandatory daily total
-  const currentMonthIdx = currentMonth.getMonth();
-  const currentYearIdx = currentMonth.getFullYear();
+  const currentMonthIdx = currentDate.getMonth();
+  const currentYearIdx = currentDate.getFullYear();
   const totalMandatoryMonthly = mandatory?.filter(exp => exp.month === currentMonthIdx && exp.year === currentYearIdx)
     .reduce((sum, exp) => sum + exp.amount, 0) || 0;
   const dailyMandatoryAmount = totalMandatoryMonthly / daysInMonth;
@@ -55,15 +57,8 @@ export default function Home() {
 
   const balance = totalIncome - totalExpense - totalMandatoryMonthly;
   
-  // Most spent category
-  const categoryTotals = currentMonthExpenses
-    .filter(exp => exp.type === "expense")
-    .reduce((acc, exp) => {
-      acc[exp.category] = (acc[exp.category] || 0) + exp.amount;
-      return acc;
-    }, {} as Record<string, number>) || {};
-  
-  const topCategory = Object.entries(categoryTotals).sort((a, b) => b[1] - a[1])[0];
+  const handlePrevMonth = () => setCurrentDate(prev => subMonths(prev, 1));
+  const handleNextMonth = () => setCurrentDate(prev => addMonths(prev, 1));
 
   if (expensesLoading || mandatoryLoading) {
     return (
@@ -74,135 +69,158 @@ export default function Home() {
   }
 
   return (
-    <div className="space-y-8 pb-24 md:pb-8">
-      {/* Header / Summary */}
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
-        <div className="bg-gradient-to-br from-primary to-emerald-600 rounded-2xl md:rounded-3xl p-4 md:p-6 text-white shadow-xl shadow-primary/20 relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-24 h-24 md:w-32 md:h-32 bg-white/10 rounded-full blur-2xl md:blur-3xl -mr-8 -mt-8 md:-mr-10 md:-mt-10" />
-          <div className="relative z-10">
-            <h2 className="text-primary-foreground/80 text-xs md:text-base font-medium mb-0.5 md:mb-1">Expense</h2>
-            <div className="text-lg md:text-2xl font-bold font-display tracking-tight">
-              ${(totalExpense / 100).toFixed(2)}
-            </div>
-            <div className="mt-2 md:mt-4 flex items-center text-[10px] md:text-xs bg-white/10 w-fit px-1.5 md:px-2 py-0.5 md:py-1 rounded-full backdrop-blur-sm">
-              <TrendingDown className="w-2.5 h-2.5 md:w-3 md:h-3 mr-1" />
-              <span>{format(currentMonth, "MMM")}</span>
-            </div>
-          </div>
-        </div>
+    <div className="space-y-8 pb-24 md:pb-8 overflow-x-hidden">
+      {/* Date Navigation */}
+      <div className="flex items-center justify-between px-1">
+        <Button variant="ghost" size="icon" onClick={handlePrevMonth} className="rounded-full">
+          <ChevronLeft className="w-5 h-5" />
+        </Button>
+        <h2 className="text-xl font-bold font-display">{format(currentDate, "MMMM yyyy")}</h2>
+        <Button variant="ghost" size="icon" onClick={handleNextMonth} className="rounded-full">
+          <ChevronRight className="w-5 h-5" />
+        </Button>
+      </div>
 
-        <div className="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl md:rounded-3xl p-4 md:p-6 text-white shadow-xl shadow-emerald-500/20 relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-24 h-24 md:w-32 md:h-32 bg-white/10 rounded-full blur-2xl md:blur-3xl -mr-8 -mt-8 md:-mr-10 md:-mt-10" />
-          <div className="relative z-10">
-            <h2 className="text-primary-foreground/80 text-xs md:text-base font-medium mb-0.5 md:mb-1">Income</h2>
-            <div className="text-lg md:text-2xl font-bold font-display tracking-tight">
-              ${(totalIncome / 100).toFixed(2)}
-            </div>
-            <div className="mt-2 md:mt-4 flex items-center text-[10px] md:text-xs bg-white/10 w-fit px-1.5 md:px-2 py-0.5 md:py-1 rounded-full backdrop-blur-sm">
-              <Wallet className="w-2.5 h-2.5 md:w-3 md:h-3 mr-1" />
-              <span>{format(currentMonth, "MMM")}</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl md:rounded-3xl p-4 md:p-6 text-white shadow-xl shadow-blue-500/20 relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-24 h-24 md:w-32 md:h-32 bg-white/10 rounded-full blur-2xl md:blur-3xl -mr-8 -mt-8 md:-mr-10 md:-mt-10" />
-          <div className="relative z-10">
-            <h2 className="text-primary-foreground/80 text-xs md:text-base font-medium mb-0.5 md:mb-1">Mandatory</h2>
-            <div className="text-lg md:text-2xl font-bold font-display tracking-tight">
-              ${(totalMandatoryMonthly / 100).toFixed(2)}
-            </div>
-            <div className="mt-2 md:mt-4 flex items-center text-[10px] md:text-xs bg-white/10 w-fit px-1.5 md:px-2 py-0.5 md:py-1 rounded-full backdrop-blur-sm">
-              <Calendar className="w-2.5 h-2.5 md:w-3 md:h-3 mr-1" />
-              <span className="truncate max-w-[60px] md:max-w-none">${(dailyMandatoryAmount / 100).toFixed(2)}/d</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-card border border-border/50 rounded-2xl md:rounded-3xl p-4 md:p-6 shadow-sm hover:shadow-md transition-shadow">
-          <div className="flex items-start justify-between h-full flex-col">
-            <div>
-              <h2 className="text-muted-foreground text-xs md:text-base font-medium mb-0.5 md:mb-1">Net Balance</h2>
-              <div className={cn(
-                "text-lg md:text-2xl font-bold font-display",
-                balance >= 0 ? "text-emerald-600" : "text-destructive"
-              )}>
-                {balance >= 0 ? "+" : "-"}${(Math.abs(balance) / 100).toFixed(2)}
+      <motion.div
+        key={currentDate.toISOString()}
+        initial={{ opacity: 0, x: 20 }}
+        animate={{ opacity: 1, x: 0 }}
+        exit={{ opacity: 0, x: -20 }}
+        transition={{ duration: 0.2 }}
+        drag="x"
+        dragConstraints={{ left: 0, right: 0 }}
+        dragElastic={0.2}
+        onDragEnd={(_, info) => {
+          if (info.offset.x > 100) handlePrevMonth();
+          else if (info.offset.x < -100) handleNextMonth();
+        }}
+        className="space-y-8 touch-none"
+      >
+        {/* Header / Summary */}
+        <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+          <div className="bg-gradient-to-br from-primary to-emerald-600 rounded-2xl md:rounded-3xl p-4 md:p-6 text-white shadow-xl shadow-primary/20 relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-24 h-24 md:w-32 md:h-32 bg-white/10 rounded-full blur-2xl md:blur-3xl -mr-8 -mt-8 md:-mr-10 md:-mt-10" />
+            <div className="relative z-10">
+              <h2 className="text-primary-foreground/80 text-xs md:text-base font-medium mb-0.5 md:mb-1">Expense</h2>
+              <div className="text-lg md:text-2xl font-bold font-display tracking-tight">
+                ${(totalExpense / 100).toFixed(2)}
+              </div>
+              <div className="mt-2 md:mt-4 flex items-center text-[10px] md:text-xs bg-white/10 w-fit px-1.5 md:px-2 py-0.5 md:py-1 rounded-full backdrop-blur-sm">
+                <TrendingDown className="w-2.5 h-2.5 md:w-3 md:h-3 mr-1" />
+                <span>{format(currentDate, "MMM")}</span>
               </div>
             </div>
-            <div className="mt-1 md:mt-2 text-[10px] md:text-xs text-muted-foreground italic truncate w-full">
-              Post-mandatory
+          </div>
+
+          <div className="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl md:rounded-3xl p-4 md:p-6 text-white shadow-xl shadow-emerald-500/20 relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-24 h-24 md:w-32 md:h-32 bg-white/10 rounded-full blur-2xl md:blur-3xl -mr-8 -mt-8 md:-mr-10 md:-mt-10" />
+            <div className="relative z-10">
+              <h2 className="text-primary-foreground/80 text-xs md:text-base font-medium mb-0.5 md:mb-1">Income</h2>
+              <div className="text-lg md:text-2xl font-bold font-display tracking-tight">
+                ${(totalIncome / 100).toFixed(2)}
+              </div>
+              <div className="mt-2 md:mt-4 flex items-center text-[10px] md:text-xs bg-white/10 w-fit px-1.5 md:px-2 py-0.5 md:py-1 rounded-full backdrop-blur-sm">
+                <Wallet className="w-2.5 h-2.5 md:w-3 md:h-3 mr-1" />
+                <span>{format(currentDate, "MMM")}</span>
+              </div>
             </div>
           </div>
-        </div>
-      </section>
 
-      {/* Transactions List */}
-      <section className="space-y-6">
-        <div className="flex items-center justify-between">
-          <h2 className="text-xl font-bold font-display">Activity for {format(currentMonth, "MMMM")}</h2>
-        </div>
-
-        {currentMonthExpenses.length === 0 ? (
-          <div className="text-center py-20 bg-muted/30 rounded-3xl border border-dashed border-border">
-            <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
-              <Wallet className="w-8 h-8 text-muted-foreground/50" />
+          <div className="bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl md:rounded-3xl p-4 md:p-6 text-white shadow-xl shadow-blue-500/20 relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-24 h-24 md:w-32 md:h-32 bg-white/10 rounded-full blur-2xl md:blur-3xl -mr-8 -mt-8 md:-mr-10 md:-mt-10" />
+            <div className="relative z-10">
+              <h2 className="text-primary-foreground/80 text-xs md:text-base font-medium mb-0.5 md:mb-1">Mandatory</h2>
+              <div className="text-lg md:text-2xl font-bold font-display tracking-tight">
+                ${(totalMandatoryMonthly / 100).toFixed(2)}
+              </div>
+              <div className="mt-2 md:mt-4 flex items-center text-[10px] md:text-xs bg-white/10 w-fit px-1.5 md:px-2 py-0.5 md:py-1 rounded-full backdrop-blur-sm">
+                <Calendar className="w-2.5 h-2.5 md:w-3 md:h-3 mr-1" />
+                <span className="truncate max-w-[60px] md:max-w-none">${(dailyMandatoryAmount / 100).toFixed(2)}/d</span>
+              </div>
             </div>
-            <h3 className="text-lg font-semibold mb-2">No expenses this month</h3>
-            <p className="text-muted-foreground max-w-xs mx-auto">
-              Tap the + button to start tracking your spending for {format(currentMonth, "MMMM")}.
-            </p>
           </div>
-        ) : (
-          <div className="space-y-8">
-            {sortedDates.map((date) => (
-              <div key={date}>
-                <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3 px-1">
-                  {isSameDay(new Date(date), new Date()) 
-                    ? "Today" 
-                    : isSameDay(new Date(date), new Date(Date.now() - 86400000))
-                      ? "Yesterday"
-                      : format(new Date(date), "MMMM d, yyyy")}
-                </h3>
-                <div className="space-y-3">
-                  {groupedExpenses[date].map((expense) => (
-                    <ExpenseCard 
-                      key={expense.id} 
-                      expense={expense}
-                      onEdit={setEditingExpense}
-                      onDelete={(id) => {
-                        if (confirm("Are you sure you want to delete this expense?")) {
-                          deleteExpense.mutate(id);
-                        }
-                      }}
-                    />
-                  ))}
-                  {isSameDay(new Date(date), new Date()) && dailyMandatoryAmount > 0 && (
-                    <div className="p-4 rounded-2xl bg-blue-50/50 border border-blue-100/50 flex items-center justify-between opacity-80">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
-                          <Calendar className="w-5 h-5" />
-                        </div>
-                        <div>
-                          <h4 className="text-sm font-semibold text-blue-900">Mandatory Expenses</h4>
-                          <p className="text-xs text-blue-700">Daily allocation for {format(currentMonth, "MMMM")}</p>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <div className="font-mono font-bold text-blue-900">
-                          -${(dailyMandatoryAmount / 100).toFixed(2)}
-                        </div>
-                      </div>
-                    </div>
-                  )}
+
+          <div className="bg-card border border-border/50 rounded-2xl md:rounded-3xl p-4 md:p-6 shadow-sm hover:shadow-md transition-shadow">
+            <div className="flex items-start justify-between h-full flex-col">
+              <div>
+                <h2 className="text-muted-foreground text-xs md:text-base font-medium mb-0.5 md:mb-1">Net Balance</h2>
+                <div className={cn(
+                  "text-lg md:text-2xl font-bold font-display",
+                  balance >= 0 ? "text-emerald-600" : "text-destructive"
+                )}>
+                  {balance >= 0 ? "+" : "-"}${(Math.abs(balance) / 100).toFixed(2)}
                 </div>
               </div>
-            ))}
+              <div className="mt-1 md:mt-2 text-[10px] md:text-xs text-muted-foreground italic truncate w-full">
+                Post-mandatory
+              </div>
+            </div>
           </div>
-        )}
-      </section>
+        </section>
 
-      {/* Edit Modal - Rendered here to be accessible */}
+        {/* Transactions List */}
+        <section className="space-y-6">
+          {currentMonthExpenses.length === 0 ? (
+            <div className="text-center py-20 bg-muted/30 rounded-3xl border border-dashed border-border">
+              <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
+                <Wallet className="w-8 h-8 text-muted-foreground/50" />
+              </div>
+              <h3 className="text-lg font-semibold mb-2">No expenses this month</h3>
+              <p className="text-muted-foreground max-w-xs mx-auto">
+                No activity found for {format(currentDate, "MMMM")}.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-8">
+              {sortedDates.map((date) => (
+                <div key={date}>
+                  <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3 px-1">
+                    {isSameDay(new Date(date), new Date()) 
+                      ? "Today" 
+                      : isSameDay(new Date(date), new Date(Date.now() - 86400000))
+                        ? "Yesterday"
+                        : format(new Date(date), "MMMM d, yyyy")}
+                  </h3>
+                  <div className="space-y-3">
+                    {groupedExpenses[date].map((expense) => (
+                      <ExpenseCard 
+                        key={expense.id} 
+                        expense={expense}
+                        onEdit={setEditingExpense}
+                        onDelete={(id) => {
+                          if (confirm("Are you sure you want to delete this expense?")) {
+                            deleteExpense.mutate(id);
+                          }
+                        }}
+                      />
+                    ))}
+                    {isSameDay(new Date(date), currentDate) && dailyMandatoryAmount > 0 && (
+                      <div className="p-4 rounded-2xl bg-blue-50/50 border border-blue-100/50 flex items-center justify-between opacity-80">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
+                            <Calendar className="w-5 h-5" />
+                          </div>
+                          <div>
+                            <h4 className="text-sm font-semibold text-blue-900">Mandatory Expenses</h4>
+                            <p className="text-xs text-blue-700">Daily allocation for {format(currentDate, "MMMM")}</p>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <div className="font-mono font-bold text-blue-900">
+                            -${(dailyMandatoryAmount / 100).toFixed(2)}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      </motion.div>
+
+      {/* Edit Modal */}
       <Dialog open={!!editingExpense} onOpenChange={(open) => !open && setEditingExpense(null)}>
         <DialogContent className="sm:max-w-[500px] rounded-3xl">
           <DialogHeader>
@@ -243,3 +261,4 @@ function EditExpenseFormWrapper({ expense, onClose }: { expense: Expense, onClos
     />
   );
 }
+
