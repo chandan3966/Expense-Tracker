@@ -24,7 +24,10 @@ export default function Home() {
   ) || [];
 
   // Calculate mandatory daily total
-  const totalMandatoryMonthly = mandatory?.reduce((sum, exp) => sum + exp.amount, 0) || 0;
+  const currentMonthIdx = currentMonth.getMonth();
+  const currentYearIdx = currentMonth.getFullYear();
+  const totalMandatoryMonthly = mandatory?.filter(exp => exp.month === currentMonthIdx && exp.year === currentYearIdx)
+    .reduce((sum, exp) => sum + exp.amount, 0) || 0;
   const dailyMandatoryAmount = totalMandatoryMonthly / daysInMonth;
 
   // Group current month expenses by date

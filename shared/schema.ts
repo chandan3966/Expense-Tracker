@@ -20,6 +20,8 @@ export const mandatoryExpenses = pgTable("mandatory_expenses", {
   amount: integer("amount").notNull(), // Stored in cents (monthly total)
   category: text("category").notNull(),
   icon: text("icon").notNull(),
+  month: integer("month").notNull(), // 0-11
+  year: integer("year").notNull(),
 });
 
 export const insertExpenseSchema = createInsertSchema(expenses).omit({ id: true });

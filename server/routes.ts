@@ -104,6 +104,8 @@ export async function registerRoutes(
     try {
       const input = api.mandatoryExpenses.create.input.extend({
         amount: z.coerce.number(),
+        month: z.coerce.number(),
+        year: z.coerce.number(),
       }).parse(req.body);
       const expense = await storage.createMandatoryExpense(input);
       res.status(201).json(expense);

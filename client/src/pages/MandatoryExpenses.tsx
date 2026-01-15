@@ -42,6 +42,8 @@ export default function MandatoryExpenses() {
         amount: Math.round(parseFloat(amount) * 100),
         category,
         icon: category, // Use category as icon name for simplicity
+        month: selectedMonth,
+        year: selectedYear,
       });
       setTitle("");
       setAmount("");
@@ -63,6 +65,9 @@ export default function MandatoryExpenses() {
   const startDate = startOfMonth(new Date(selectedYear, selectedMonth));
   const endDate = endOfMonth(startDate);
 
+  // Filter mandatory expenses for the selected month/year
+  const filteredMandatory = mandatory?.filter(exp => exp.month === selectedMonth && exp.year === selectedYear) || [];
+
   // We filter the actual manual expenses for the summary cards
   const filteredExpenses = expenses?.filter(exp => {
     const date = new Date(exp.date);
@@ -77,7 +82,7 @@ export default function MandatoryExpenses() {
   const totalExpense = filteredExpenses.reduce((sum, exp) => sum + exp.amount, 0);
   const totalIncome = filteredIncome.reduce((sum, exp) => sum + exp.amount, 0);
   
-  const totalMandatory = mandatory?.reduce((sum, exp) => sum + exp.amount, 0) || 0;
+  const totalMandatory = filteredMandatory.reduce((sum, exp) => sum + exp.amount, 0) || 0;
   const netBalance = totalIncome - totalExpense - totalMandatory;
 
   if (isLoading) return <div>Loading...</div>;
@@ -194,7 +199,7 @@ export default function MandatoryExpenses() {
       </Card>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {mandatory?.map((exp) => (
+        {filteredMandatory.map((exp) => (
           <Card key={exp.id} className="rounded-2xl border-border/50 shadow-sm hover:shadow-md transition-shadow overflow-hidden group">
             <div className="p-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
