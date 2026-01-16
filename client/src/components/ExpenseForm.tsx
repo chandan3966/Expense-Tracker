@@ -57,9 +57,9 @@ export function ExpenseForm({ defaultValues, onSubmit, isPending, onCancel }: Ex
     defaultValues: {
       title: "",
       amount: undefined as any,
-      category: "Food",
-      type: "expense",
-      icon: "Utensils",
+      category: "Uber Ride",
+      type: "income",
+      icon: "Car",
       description: "",
       timeSpent: undefined as any,
       date: new Date(),
@@ -67,7 +67,7 @@ export function ExpenseForm({ defaultValues, onSubmit, isPending, onCancel }: Ex
       // Convert incoming cents to dollars for the form
       amount: defaultValues?.amount ? defaultValues.amount / 100 : undefined as any,
       date: defaultValues?.date ? new Date(defaultValues.date) : new Date(),
-      type: (defaultValues?.type as "expense" | "income") || "expense",
+      type: (defaultValues?.type as "expense" | "income") || "income",
     },
   });
 
