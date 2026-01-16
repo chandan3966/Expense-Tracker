@@ -174,13 +174,28 @@ export default function Home() {
             <div className="space-y-8">
               {sortedDates.map((date) => (
                 <div key={date}>
-                  <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3 px-1">
-                    {isSameDay(startOfDay(new Date(date)), startOfDay(new Date())) 
-                      ? "Today" 
-                      : isSameDay(startOfDay(new Date(date)), startOfDay(new Date(Date.now() - 86400000)))
-                        ? "Yesterday"
-                        : format(new Date(date), "MMMM d, yyyy")}
-                  </h3>
+                  <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 mb-3 px-1">
+                    <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
+                      {isSameDay(startOfDay(new Date(date)), startOfDay(new Date())) 
+                        ? "Today" 
+                        : isSameDay(startOfDay(new Date(date)), startOfDay(new Date(Date.now() - 86400000)))
+                          ? "Yesterday"
+                          : format(new Date(date), "MMMM d, yyyy")}
+                    </h3>
+                    {isSameDay(startOfDay(new Date(date)), startOfDay(new Date())) && (
+                      <div className="flex items-center gap-3 text-[10px] sm:text-xs font-medium">
+                        <span className="text-emerald-600">
+                          +${(groupedExpenses[date].filter(e => e.type === "income").reduce((s, e) => s + e.amount, 0) / 100).toFixed(2)}
+                        </span>
+                        <span className="text-destructive">
+                          -${(groupedExpenses[date].filter(e => e.type === "expense").reduce((s, e) => s + e.amount, 0) / 100).toFixed(2)}
+                        </span>
+                        <span className="text-muted-foreground border-l pl-3">
+                          Net: ${( (groupedExpenses[date].filter(e => e.type === "income").reduce((s, e) => s + e.amount, 0) - groupedExpenses[date].filter(e => e.type === "expense").reduce((s, e) => s + e.amount, 0)) / 100 ).toFixed(2)}
+                        </span>
+                      </div>
+                    )}
+                  </div>
                   <div className="space-y-3">
                     {groupedExpenses[date].map((expense) => (
                       <ExpenseCard 
