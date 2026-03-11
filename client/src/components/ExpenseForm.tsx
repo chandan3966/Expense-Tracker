@@ -55,19 +55,14 @@ export function ExpenseForm({ defaultValues, onSubmit, isPending, onCancel }: Ex
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      title: "",
-      amount: undefined as any,
-      category: "Uber Ride",
-      type: "income",
-      icon: "Car",
-      description: "",
-      timeSpent: undefined as any,
-      date: new Date(),
-      ...defaultValues,
-      // Convert incoming cents to dollars for the form
+      title: defaultValues?.title || "",
       amount: defaultValues?.amount ? defaultValues.amount / 100 : undefined as any,
-      date: defaultValues?.date ? new Date(defaultValues.date) : new Date(),
+      category: (defaultValues?.category as string) || "Uber Ride",
       type: (defaultValues?.type as "expense" | "income") || "income",
+      icon: (defaultValues?.icon as string) || "Car",
+      description: defaultValues?.description || "",
+      timeSpent: defaultValues?.timeSpent || undefined,
+      date: defaultValues?.date ? new Date(defaultValues.date) : new Date(),
     },
   });
 
