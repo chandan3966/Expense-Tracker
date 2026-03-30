@@ -38,6 +38,7 @@ const CustomizedLabel = (props: any) => {
 
 export default function Stats() {
   const { data: expenses, isLoading } = useExpenses();
+  const { data: mandatory } = useMandatoryExpenses();
   const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth());
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
 
@@ -148,9 +149,8 @@ export default function Stats() {
   const totalExpense = filteredExpenses.reduce((sum, exp) => sum + exp.amount, 0);
   const totalIncome = filteredIncome.reduce((sum, exp) => sum + exp.amount, 0);
   
-  // Apply mandatory expenses for the selected month/year
-  const { data: mandatory } = useMandatoryExpenses();
-  const totalMandatory = mandatory?.reduce((sum, exp) => sum + exp.amount, 0) || 0;
+  // Apply mandatory expenses for the selected month/year only
+  const totalMandatory = mandatory?.filter(exp => exp.month === selectedMonth && exp.year === selectedYear).reduce((sum, exp) => sum + exp.amount, 0) || 0;
   const netBalance = totalIncome - totalExpense - totalMandatory;
 
   return (
