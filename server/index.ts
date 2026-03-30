@@ -16,6 +16,9 @@ declare module "http" {
   }
 }
 
+// Trust Replit's reverse proxy so req.hostname and req.protocol are correct
+app.set("trust proxy", 1);
+
 app.use(
   express.json({
     verify: (req, _res, buf) => {

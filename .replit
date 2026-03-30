@@ -42,3 +42,4 @@ waitForPort = 5000
 
 [userenv.shared]
 GOOGLE_CLIENT_ID = "451077815549-ffik32hsm0sj6elufj1ut9d976e63enq.apps.googleusercontent.com"
+GOOGLE_CALLBACK_URL = "https://a47a853f-90bb-4155-9cd7-72f67f0bcd21-00-109broolqiko5.worf.replit.dev/api/auth/google/callback"
