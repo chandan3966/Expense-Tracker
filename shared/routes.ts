@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { insertExpenseSchema, insertMandatoryExpenseSchema, expenses, mandatoryExpenses } from './schema';
+import { insertExpenseSchema, insertMandatoryExpenseSchema, expenses, mandatoryExpenses, type InsertExpense, type InsertMandatoryExpense } from './schema';
 
 export const errorSchemas = {
   validation: z.object({
@@ -119,3 +119,4 @@ export function buildUrl(path: string, params?: Record<string, string | number>)
 }
 
 export type ExpenseResponse = z.infer<typeof api.expenses.create.responses[201]>;
+export type { InsertExpense, InsertMandatoryExpense };

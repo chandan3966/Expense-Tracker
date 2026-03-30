@@ -1,49 +1,44 @@
 import { useState, useRef } from "react";
 import { useExpenses, useBulkCreateExpenses } from "@/hooks/use-expenses";
+import { useMandatoryExpenses, useBulkCreateMandatoryExpenses } from "@/hooks/use-mandatory-expenses";
 import { Button } from "@/components/ui/button";
 import { Download, Upload, Trash2, FileSpreadsheet, Moon, Sun } from "lucide-react";
-import { type InsertExpense } from "@shared/schema";
+import { type InsertExpense, type InsertMandatoryExpense } from "@shared/schema";
 import { format } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
 
 export default function Settings() {
   const { data: expenses } = useExpenses();
+  const { data: mandatory } = useMandatoryExpenses();
   const bulkCreate = useBulkCreateExpenses();
+  const bulkCreateMandatory = useBulkCreateMandatoryExpenses();
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // --- Export CSV ---
+  // --- Export JSON ---
   const handleExport = () => {
-    if (!expenses || expenses.length === 0) {
-      toast({ title: "No data", description: "You have no expenses to export.", variant: "destructive" });
+    if ((!expenses || expenses.length === 0) && (!mandatory || mandatory.length === 0)) {
+      toast({ title: "No data", description: "You have no data to export.", variant: "destructive" });
       return;
     }
 
-    // CSV Header
-    const headers = ["Date", "Title", "Amount (Cents)", "Category", "Description"];
-    
-    // CSV Rows
-    const rows = expenses.map(exp => [
-      format(new Date(exp.date), "yyyy-MM-dd"),
-      `"${exp.title.replace(/"/g, '""')}"`, // Escape quotes
-      exp.amount,
-      exp.category,
-      `"${(exp.description || "").replace(/"/g, '""')}"`
-    ]);
+    const exportData = {
+      expenses: expenses || [],
+      mandatoryExpenses: mandatory || [],
+      exportedAt: new Date().toISOString(),
+    };
 
-    const csvContent = [
-      headers.join(","),
-      ...rows.map(row => row.join(","))
-    ].join("\n");
-
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const jsonContent = JSON.stringify(exportData, null, 2);
+    const blob = new Blob([jsonContent], { type: "application/json;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.setAttribute("href", url);
-    link.setAttribute("download", `expenses_export_${format(new Date(), "yyyy-MM-dd")}.csv`);
+    link.setAttribute("download", `expenses_backup_${format(new Date(), "yyyy-MM-dd")}.json`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    
+    toast({ title: "Export successful", description: "Your data has been downloaded." });
   };
 
   // --- Import CSV ---
@@ -59,42 +54,65 @@ export default function Settings() {
     reader.onload = async (evt) => {
       try {
         const text = evt.target?.result as string;
-        const lines = text.split("\n");
-        // Skip header row
-        const dataRows = lines.slice(1).filter(line => line.trim() !== "");
-        
-        const newExpenses: InsertExpense[] = dataRows.map(row => {
-          // Simple CSV parsing (this is basic and fragile with commas in quotes, but ok for MVP)
-          // For robust parsing, use a library like PapaParse. 
-          // We'll assume simple format for now: Date, Title, Amount, Category, Description
-          // BUT: The export wraps title/desc in quotes. Let's do a basic regex split or just simple split if we assume no commas in content.
-          // Let's assume standard format for now.
-          
-          // Basic split (Naive):
-          const cols = row.split(","); 
-          // If you need robust CSV parsing, add 'papaparse' to requirements.md. 
-          // For this generation, I'll stick to basic assumption or basic quote handling.
-          
-          // Let's assume the user uses our export format.
-          // Date, Title, Amount, Category, Desc
-          
-          return {
-            date: new Date(cols[0]),
-            title: cols[1]?.replace(/^"|"$/g, '') || "Imported Expense",
-            amount: parseInt(cols[2]) || 0,
-            category: cols[3] || "Other",
-            description: cols[4]?.replace(/^"|"$/g, '') || "",
-            icon: "MoreHorizontal" // Default icon
-          };
-        });
+        const data = JSON.parse(text);
+
+        const newExpenses: InsertExpense[] = (data.expenses || []).map((exp: any) => ({
+          date: new Date(exp.date),
+          title: exp.title || "Imported Expense",
+          amount: exp.amount || 0,
+          category: exp.category || "Other",
+          description: exp.description || "",
+          type: exp.type || "expense",
+          icon: exp.icon || "MoreHorizontal",
+          timeSpent: exp.timeSpent || 0,
+        }));
+
+        const newMandatory: InsertMandatoryExpense[] = (data.mandatoryExpenses || []).map((m: any) => ({
+          title: m.title || "Imported Mandatory",
+          amount: m.amount || 0,
+          category: m.category || "Other",
+          icon: m.icon || "MoreHorizontal",
+          month: m.month ?? new Date().getMonth(),
+          year: m.year ?? new Date().getFullYear(),
+        }));
+
+        let importedCount = 0;
 
         if (newExpenses.length > 0) {
-          bulkCreate.mutate(newExpenses);
+          bulkCreate.mutate(newExpenses, {
+            onSuccess: () => {
+              importedCount += newExpenses.length;
+              if (newMandatory.length > 0) {
+                bulkCreateMandatory.mutate(newMandatory, {
+                  onSuccess: () => {
+                    toast({ 
+                      title: "Import successful", 
+                      description: `Imported ${importedCount} expenses and ${newMandatory.length} mandatory expenses.` 
+                    });
+                  },
+                });
+              } else {
+                toast({ 
+                  title: "Import successful", 
+                  description: `Imported ${newExpenses.length} expenses.` 
+                });
+              }
+            },
+          });
+        } else if (newMandatory.length > 0) {
+          bulkCreateMandatory.mutate(newMandatory, {
+            onSuccess: () => {
+              toast({ 
+                title: "Import successful", 
+                description: `Imported ${newMandatory.length} mandatory expenses.` 
+              });
+            },
+          });
         } else {
-          toast({ title: "Empty file", description: "No valid rows found in CSV.", variant: "destructive" });
+          toast({ title: "Empty file", description: "No data found in file.", variant: "destructive" });
         }
       } catch (err) {
-        toast({ title: "Parse Error", description: "Failed to parse CSV file.", variant: "destructive" });
+        toast({ title: "Parse Error", description: "Failed to parse file. Make sure it's a valid backup file.", variant: "destructive" });
       }
       // Reset input
       if (fileInputRef.current) fileInputRef.current.value = "";
@@ -121,8 +139,8 @@ export default function Settings() {
         <div className="space-y-4">
           <div className="p-4 bg-muted/30 rounded-2xl border border-border flex items-center justify-between">
             <div>
-              <div className="font-medium">Export to CSV</div>
-              <div className="text-xs text-muted-foreground">Download all your expenses</div>
+              <div className="font-medium">Export Backup</div>
+              <div className="text-xs text-muted-foreground">Download all expenses and mandatory payments</div>
             </div>
             <Button variant="outline" onClick={handleExport} className="rounded-xl">
               <Download className="w-4 h-4 mr-2" />
@@ -132,25 +150,25 @@ export default function Settings() {
 
           <div className="p-4 bg-muted/30 rounded-2xl border border-border flex items-center justify-between">
             <div>
-              <div className="font-medium">Import from CSV</div>
-              <div className="text-xs text-muted-foreground">Bulk add expenses</div>
+              <div className="font-medium">Import Backup</div>
+              <div className="text-xs text-muted-foreground">Restore expenses and mandatory payments</div>
             </div>
             <div className="flex gap-2">
               <input 
                 type="file" 
                 ref={fileInputRef} 
                 className="hidden" 
-                accept=".csv" 
+                accept=".json" 
                 onChange={handleFileChange} 
               />
               <Button 
                 variant="outline" 
                 onClick={handleImportClick} 
                 className="rounded-xl" 
-                disabled={bulkCreate.isPending}
+                disabled={bulkCreate.isPending || bulkCreateMandatory.isPending}
               >
                 <Upload className="w-4 h-4 mr-2" />
-                {bulkCreate.isPending ? "Importing..." : "Import"}
+                {bulkCreate.isPending || bulkCreateMandatory.isPending ? "Importing..." : "Import"}
               </Button>
             </div>
           </div>

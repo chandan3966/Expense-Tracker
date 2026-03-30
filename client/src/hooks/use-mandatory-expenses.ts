@@ -44,3 +44,18 @@ export function useDeleteMandatoryExpense() {
     },
   });
 }
+
+export function useBulkCreateMandatoryExpenses() {
+  return useMutation({
+    mutationFn: async (data: InsertMandatoryExpense[]) => {
+      const promises = data.map(item => 
+        apiRequest("POST", api.mandatoryExpenses.create.path, item)
+      );
+      const results = await Promise.all(promises);
+      return Promise.all(results.map(r => r.json()));
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [api.mandatoryExpenses.list.path] });
+    },
+  });
+}
