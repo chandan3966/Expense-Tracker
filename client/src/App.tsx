@@ -1,4 +1,4 @@
-import { Switch, Route } from "wouter";
+import { Switch, Route, Redirect } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -9,13 +9,16 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Sidebar } from "@/components/Sidebar";
 import { BottomNav } from "@/components/BottomNav";
 import { ExpenseForm } from "@/components/ExpenseForm";
+import { useAuth } from "@/hooks/use-auth";
+import { Loader2 } from "lucide-react";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/Home";
 import Stats from "@/pages/Stats";
 import Settings from "@/pages/Settings";
 import MandatoryExpenses from "@/pages/MandatoryExpenses";
+import Login from "@/pages/Login";
 
-// Wrapper for the main layout
+// Wrapper for the main layout (authenticated)
 function Layout({ children }: { children: React.ReactNode }) {
   const [isAddOpen, setIsAddOpen] = useState(false);
   const createExpense = useCreateExpense();
@@ -56,17 +59,58 @@ function Layout({ children }: { children: React.ReactNode }) {
   );
 }
 
+// Protected route: redirects to /login if not authenticated
+function ProtectedLayout({ children }: { children: React.ReactNode }) {
+  const { user, isLoading } = useAuth();
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <Redirect to="/login" />;
+  }
+
+  return <Layout>{children}</Layout>;
+}
+
 function Router() {
+  const { user, isLoading } = useAuth();
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
   return (
-    <Layout>
-      <Switch>
-        <Route path="/" component={Home} />
-        <Route path="/stats" component={Stats} />
-        <Route path="/mandatory" component={MandatoryExpenses} />
-        <Route path="/settings" component={Settings} />
-        <Route component={NotFound} />
-      </Switch>
-    </Layout>
+    <Switch>
+      {/* Public route */}
+      <Route path="/login">
+        {user ? <Redirect to="/" /> : <Login />}
+      </Route>
+
+      {/* Protected routes */}
+      <Route path="/">
+        <ProtectedLayout><Home /></ProtectedLayout>
+      </Route>
+      <Route path="/stats">
+        <ProtectedLayout><Stats /></ProtectedLayout>
+      </Route>
+      <Route path="/mandatory">
+        <ProtectedLayout><MandatoryExpenses /></ProtectedLayout>
+      </Route>
+      <Route path="/settings">
+        <ProtectedLayout><Settings /></ProtectedLayout>
+      </Route>
+      <Route component={NotFound} />
+    </Switch>
   );
 }
 

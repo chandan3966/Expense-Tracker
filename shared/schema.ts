@@ -1,9 +1,23 @@
-import { pgTable, text, serial, integer, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, timestamp, boolean } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
+export const users = pgTable("users", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  email: text("email").unique(),
+  phone: text("phone").unique(),
+  passwordHash: text("password_hash"),
+  googleId: text("google_id").unique(),
+  facebookId: text("facebook_id").unique(),
+  profilePicture: text("profile_picture"),
+  emailVerified: boolean("email_verified").default(false),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 export const expenses = pgTable("expenses", {
   id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id),
   title: text("title").notNull(),
   amount: integer("amount").notNull(), // Stored in cents
   date: timestamp("date").notNull(),
@@ -16,6 +30,7 @@ export const expenses = pgTable("expenses", {
 
 export const mandatoryExpenses = pgTable("mandatory_expenses", {
   id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id),
   title: text("title").notNull(),
   amount: integer("amount").notNull(), // Stored in cents (monthly total)
   category: text("category").notNull(),
@@ -24,9 +39,12 @@ export const mandatoryExpenses = pgTable("mandatory_expenses", {
   year: integer("year").notNull(),
 });
 
+export const insertUserSchema = createInsertSchema(users).omit({ id: true, createdAt: true });
 export const insertExpenseSchema = createInsertSchema(expenses).omit({ id: true });
 export const insertMandatoryExpenseSchema = createInsertSchema(mandatoryExpenses).omit({ id: true });
 
+export type User = typeof users.$inferSelect;
+export type InsertUser = z.infer<typeof insertUserSchema>;
 export type Expense = typeof expenses.$inferSelect;
 export type InsertExpense = z.infer<typeof insertExpenseSchema>;
 export type MandatoryExpense = typeof mandatoryExpenses.$inferSelect;

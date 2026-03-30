@@ -1,10 +1,31 @@
 import { Link, useLocation } from "wouter";
-import { Home, PieChart, Settings, PlusCircle, WalletCards, ClipboardList } from "lucide-react";
+import { Home, PieChart, Settings, PlusCircle, WalletCards, ClipboardList, LogOut, UserCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/hooks/use-auth";
+import { useToast } from "@/hooks/use-toast";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 export function Sidebar({ onAddClick }: { onAddClick: () => void }) {
   const [location] = useLocation();
+  const { user, logout } = useAuth();
+  const { toast } = useToast();
+
+  const handleLogout = async () => {
+    try {
+      await logout.mutateAsync();
+      window.location.href = "/login";
+    } catch {
+      toast({ title: "Logout failed", variant: "destructive" });
+    }
+  };
 
   const NavItem = ({ href, icon: Icon, label }: { href: string; icon: any; label: string }) => {
     const isActive = location === href;
@@ -23,6 +44,10 @@ export function Sidebar({ onAddClick }: { onAddClick: () => void }) {
     );
   };
 
+  const initials = user?.name
+    ? user.name.split(" ").map((n) => n[0]).join("").toUpperCase().slice(0, 2)
+    : "?";
+
   return (
     <div className="hidden md:flex flex-col w-64 border-r border-border h-screen sticky top-0 bg-card/50 backdrop-blur-xl p-6">
       <div className="flex items-center space-x-3 mb-10 px-2">
@@ -39,14 +64,54 @@ export function Sidebar({ onAddClick }: { onAddClick: () => void }) {
         <NavItem href="/settings" icon={Settings} label="Settings" />
       </div>
 
-      <div className="pt-6 border-t border-border">
+      <div className="pt-6 space-y-3 border-t border-border">
         <Button 
           onClick={onAddClick} 
           className="w-full h-12 rounded-xl text-base font-semibold shadow-lg shadow-primary/25"
+          data-testid="button-add-expense-sidebar"
         >
           <PlusCircle className="mr-2 w-5 h-5" />
           Add Expense
         </Button>
+
+        {user && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                className="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-muted transition-colors text-left"
+                data-testid="button-user-menu"
+              >
+                <Avatar className="w-8 h-8 shrink-0">
+                  <AvatarImage src={user.profilePicture ?? undefined} />
+                  <AvatarFallback className="bg-primary/20 text-primary text-xs font-bold">
+                    {initials}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium truncate">{user.name}</p>
+                  <p className="text-xs text-muted-foreground truncate">
+                    {user.email ?? user.phone ?? "Signed in"}
+                  </p>
+                </div>
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48">
+              <DropdownMenuItem className="gap-2 text-muted-foreground" disabled>
+                <UserCircle className="w-4 h-4" />
+                {user.name}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                className="gap-2 text-destructive focus:text-destructive cursor-pointer"
+                onClick={handleLogout}
+                data-testid="button-logout"
+              >
+                <LogOut className="w-4 h-4" />
+                Sign Out
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
       </div>
     </div>
   );

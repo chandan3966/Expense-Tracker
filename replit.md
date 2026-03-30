@@ -46,6 +46,40 @@ Routes are defined declaratively in `shared/routes.ts` with Zod schemas for inpu
 - Production: Vite builds client to `dist/public`, esbuild bundles server to `dist/index.cjs`
 - Key production dependencies are bundled to reduce cold start syscalls
 
+## Authentication
+
+The app uses a full multi-provider authentication system built with Passport.js:
+
+### Auth Methods
+- **Email/Password**: Register with name, email, and password (bcrypt hashed). Login with credentials.
+- **Google OAuth**: Via `passport-google-oauth20`. Requires `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` env vars.
+- **Facebook OAuth**: Via `passport-facebook`. Requires `FACEBOOK_APP_ID` and `FACEBOOK_APP_SECRET` env vars.
+- **Phone OTP**: 6-digit OTP sent (mocked in dev — OTP returned in API response). Requires phone number. In production, integrate an SMS provider.
+
+### Session Management
+- Sessions stored in PostgreSQL via `connect-pg-simple` (table: `session`)
+- Session cookie is 30-day persistent, httpOnly, secure in production
+- `SESSION_SECRET` environment variable used for signing
+
+### Auth API Routes
+- `GET /api/auth/user` — Returns current user or 401
+- `POST /api/auth/register` — Email/password registration
+- `POST /api/auth/login` — Email/password login
+- `POST /api/auth/logout` — Destroys session and clears cookie
+- `POST /api/auth/phone/send-otp` — Generates and "sends" OTP (in dev: returns OTP in response)
+- `POST /api/auth/phone/verify-otp` — Verifies OTP and logs user in
+- `GET /api/auth/google` → `GET /api/auth/google/callback` — Google OAuth flow
+- `GET /api/auth/facebook` → `GET /api/auth/facebook/callback` — Facebook OAuth flow
+
+### Data Isolation
+All expense and mandatory expense data is scoped to the authenticated user via `userId` foreign key. The API routes use a `requireAuth` middleware and automatically attach the logged-in user's ID to all created records.
+
+### Frontend
+- `client/src/hooks/use-auth.ts` — Auth hook exposing `user`, `isLoading`, `login`, `register`, `logout`, `sendOtp`, `verifyOtp`
+- `client/src/pages/Login.tsx` — Login/signup page with tabs for Email and Phone, plus social buttons
+- `client/src/App.tsx` — Protected routes redirect unauthenticated users to `/login`
+- Sidebar shows user avatar, name, and sign-out dropdown
+
 ## External Dependencies
 
 ### Database
